@@ -16,6 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta 
 button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:18px 16px 6px}
 .top h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.ver{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;background:#fff4b3;color:#16161d;border-radius:6px;padding:2px 8px}
 .top p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .cmyk{display:flex;height:6px}.cmyk i{flex:1}.cmyk i:nth-child(1){background:var(--cy)}.cmyk i:nth-child(2){background:var(--mag)}.cmyk i:nth-child(3){background:var(--ye)}.cmyk i:nth-child(4){background:var(--k)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -160,7 +161,7 @@ textarea{min-height:64px;resize:vertical}
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 · kirim WA ke nomor langsung</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
