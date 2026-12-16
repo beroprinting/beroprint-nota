@@ -144,6 +144,7 @@ textarea{min-height:64px;resize:vertical}
 .tot{border:1.5px solid #1c73a4;border-radius:10px;overflow:hidden;font-size:13px}
 .tot div{display:flex;justify-content:space-between;gap:8px;padding:5px 12px}
 .tot .t{font-weight:800;font-size:15px;border-top:1.5px solid #1c73a4;color:#1c73a4}
+.tot .bb{color:#ef5027;font-weight:800}
 .tot .s{background:#1c73a4;color:#fff;font-weight:800;font-size:15px}
 .tot .s.ok{background:var(--mag)}
 .sig{margin-top:12px;text-align:center;font-size:12px}
@@ -164,7 +165,7 @@ textarea{min-height:64px;resize:vertical}
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (3) · nota landscape</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (4) · baris Belum bayar</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -356,6 +357,7 @@ textarea{min-height:64px;resize:vertical}
             <div class="t"><span>Total</span><span id="tTot"></span></div>
             <div><span>DP</span><span id="tDp"></span></div>
             <div id="tPelR"><span>Pelunasan</span><span id="tPel"></span></div>
+            <div class="bb"><span>Belum bayar</span><span id="tBB"></span></div>
             <div class="s" id="tSisaR"><span id="tSisaL">Sisa</span><span id="tSisa"></span></div>
           </div>
           <div class="sig">
@@ -3148,7 +3150,7 @@ function render(){
  const pu=(S.pL||'').trim()||'https://www.barcodebbm.com';$('nPBy').textContent=S.pBy||'';$('nPromo').style.display=S.pOn===false?'none':'';$('nPT').textContent=S.pT;$('nPD').textContent=S.pD;$('nPL').textContent=pu.replace(/^https?:\/\//,'').replace(/\?.*$/,'').replace(/\/$/,'');qrTo('nPQr',pu);$('nNote').textContent=S.note;
  $('tSub').textContent=rp(c.sub);$('tDiscR').style.display=c.disc?'':'none';$('tDisc').textContent='-'+rp(c.disc);$('tTot').textContent=rp(c.tot);
  $('tDp').textContent=c.dp?rp(c.dp):'-';$('tPelR').style.display=O.lunas&&c.pel?'':'none';$('tPel').textContent=rp(c.pel);
- const nb=!O.lunas&&!c.dp&&c.tot>0;$('tSisaL').textContent=nb?'BELUM BAYAR':'Sisa';$('tSisa').textContent=O.lunas?'LUNAS':rp(c.sisa);$('tSisaR').classList.toggle('ok',O.lunas);
+ $('tBB').textContent=(O.lunas||c.tot-c.dp<=0)?'-':rp(c.tot-c.dp);$('tSisa').textContent=O.lunas?'LUNAS':rp(c.sisa);$('tSisaR').classList.toggle('ok',O.lunas);
  $('sgC').textContent=O.cust||'Pelanggan';$('sgS').textContent=S.sign;
  $('sSub').textContent=rp(c.sub);$('sTot').textContent=rp(c.tot);$('sDp').textContent=c.dp?rp(c.dp):'-';$('sPel').textContent=rp(c.pel);$('sPelRow').style.display=O.lunas?'':'none';$('sSisa').textContent=rp(c.sisa);
  $('stL').setAttribute('aria-pressed',O.lunas);$('stB').setAttribute('aria-pressed',!O.lunas);
