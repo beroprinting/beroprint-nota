@@ -65,9 +65,11 @@ textarea{min-height:64px;resize:vertical}
 #pa{display:none}
 @media print{body>*:not(#pa){display:none!important}#pa{display:block}body{background:#fff;margin:0}
  .sheet{position:relative;overflow:hidden;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}
- .sheet.r4{width:102mm;height:152mm;display:grid;place-items:center;padding:3mm}
- .sheet.a4{width:210mm;height:296mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
- .sheet.a4 div{display:grid;place-items:center;padding:4mm;outline:.2mm dashed #999}
+ .sheet.r4{width:152mm;height:102mm;display:grid;place-items:center;padding:3mm}
+ .sheet.a4{width:297mm;height:209mm;display:grid;grid-template-columns:148.5mm 148.5mm;grid-template-rows:104.5mm 104.5mm}
+ .sheet.a4 div{display:grid;place-items:center;padding:4mm;outline:.2mm dashed #999;width:148.5mm;height:104.5mm;overflow:hidden}
+ .sheet.a4 img{max-width:140mm;max-height:96mm}
+ .sheet.r4 img{max-width:146mm;max-height:96mm}
  .sheet img{max-width:100%;max-height:100%;display:block}}
 .tabs{max-width:1240px;margin:0 auto;padding:6px 16px 4px;display:flex;gap:6px}
 .tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer}
@@ -92,9 +94,9 @@ textarea{min-height:64px;resize:vertical}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ===== NOTA (selalu kertas putih) ===== */
-#nota{width:680px;background:#fff;color:#16161d;transform-origin:0 0;box-shadow:0 10px 40px rgba(0,0,0,.14);border-radius:4px;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color-scheme:light}
+#nota{width:960px;background:#fff;color:#16161d;transform-origin:0 0;box-shadow:0 10px 40px rgba(0,0,0,.14);border-radius:4px;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color-scheme:light}
 #nota .cmyk{height:8px}
-.nb{padding:26px 30px 22px}
+.nb{padding:20px 28px 16px}
 .nh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
 .logo{width:72px;height:72px;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:#fff;color:#fff;font-weight:800;font-size:28px;letter-spacing:-.04em}
 .logo span{color:#fff}.logo span b{color:var(--cy)}.logo span i{color:var(--mag);font-style:normal}
@@ -108,7 +110,7 @@ textarea{min-height:64px;resize:vertical}
 .qrw img{width:86px;height:86px;display:block;image-rendering:pixelated;border:5px solid #fff;outline:1.5px solid #16161d;border-radius:4px}
 .qrw small{display:block;font-size:10px;font-weight:700;margin-top:5px;color:#1fa855}
 .ql{display:block;font-size:9.5px;font-weight:700;color:#1c73a4;background:#e3eff6;border-radius:4px;padding:1px 5px;margin-top:2px;white-space:nowrap}
-.meta{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;margin-top:20px;border:1.5px solid #1c73a4;border-radius:10px;overflow:hidden}
+.meta{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;margin-top:14px;border:1.5px solid #1c73a4;border-radius:10px;overflow:hidden}
 .meta div{padding:8px 12px;border-right:1.5px solid #1c73a4}.meta div:last-child{border-right:0}
 .meta small{display:block;font-size:10.5px;color:#6b6f7c;font-weight:700}
 .meta strong{display:block;font-size:13.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
@@ -125,8 +127,9 @@ textarea{min-height:64px;resize:vertical}
 .stamp small{display:block;font-size:12px;letter-spacing:.2em;text-align:center;margin-top:-4px;padding-bottom:6px}
 .terb{font-size:12px;font-style:italic;color:#33353f;margin:10px 0 0;padding:8px 12px;background:#f7f7f9;border-left:4px solid var(--ye);border-radius:0 6px 6px 0}
 .terb b{font-style:normal}
-.nf{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;margin-top:18px;align-items:start}
-.pay{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:start}
+.nmain{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;margin-top:14px;align-items:start}
+.rc .bc{height:34px;margin-top:12px;justify-content:center}
+.pay{display:grid;grid-template-columns:minmax(0,1.1fr) 104px minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}.pay .note{margin-top:18px}
 .pay h4,.rc h4{margin:0 0 6px;font-size:11px;color:#6b6f7c;font-weight:800}
 .bank{border:1.5px dashed #c9cbd3;border-radius:10px;padding:10px 12px}
 .bank .bnm{font-size:12px;font-weight:800;color:var(--cy)}
@@ -134,7 +137,7 @@ textarea{min-height:64px;resize:vertical}
 .bank .an{font-size:12px;color:#33353f}
 .bank+.bank{margin-top:8px}
 .ew{text-align:center}
-.ew .box{width:116px;height:116px;border:1.5px dashed #c9cbd3;border-radius:10px;display:grid;place-items:center;overflow:hidden;font-size:11px;color:#9a9daa;font-weight:600;padding:6px}
+.ew .box{width:104px;height:104px;border:1.5px dashed #c9cbd3;border-radius:10px;display:grid;place-items:center;overflow:hidden;font-size:11px;color:#9a9daa;font-weight:600;padding:6px}
 .ew .box img{width:100%;height:100%;object-fit:contain}
 .ew small{display:block;font-size:11px;font-weight:700;margin-top:4px}.ew .ewc{font-size:9.5px;color:var(--mag);margin-top:0}.ew .ql{white-space:normal;overflow-wrap:anywhere}
 .note{font-size:11px;color:#6b6f7c;margin-top:10px;line-height:1.45}
@@ -144,29 +147,29 @@ textarea{min-height:64px;resize:vertical}
 .tot .s{background:#1c73a4;color:#fff;font-weight:800;font-size:15px}
 .tot .s.ok{background:var(--mag)}
 .sig{margin-top:12px;text-align:center;font-size:12px}
-.sig .sp{height:62px}
+.sig .sp{height:54px}
 .sig .ln{border-top:1.5px solid #16161d;padding-top:4px;font-weight:700}
 .sig .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.promo{margin-top:16px;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;background:#fdeee9;border:1.5px solid #1c73a4;border-radius:12px;padding:10px 14px}
-.promo img{width:70px;height:70px;image-rendering:pixelated;background:#fff;border:4px solid #fff;outline:1.5px solid #16161d;border-radius:4px}
+.promo{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;background:#fdeee9;border:1.5px solid #1c73a4;border-radius:12px;padding:8px 12px;width:330px}
+.promo img{width:76px;height:76px;image-rendering:pixelated;background:#fff;border:4px solid #fff;outline:1.5px solid #1c73a4;border-radius:4px}
 .promo small{display:block;font-size:10px;font-weight:800;color:var(--mag)}
-.promo strong{display:block;font-size:15px;line-height:1.2;font-weight:800}
-.promo p{margin:2px 0 3px;font-size:11.5px;color:#33353f;line-height:1.35}
+.promo strong{display:block;font-size:13px;line-height:1.2;font-weight:800;color:#1c73a4}
+.promo p{margin:2px 0 3px;font-size:10.5px;color:#33353f;line-height:1.3}
 .promo .ql{display:inline-block;background:#1c73a4;color:#fff;font-size:10px}
-.promo .bc{height:56px;display:flex;justify-content:flex-end;overflow:hidden}.promo .bc i{display:block;height:100%;background:#1c73a4;flex:none}
-.ft{margin-top:18px;padding-top:12px;border-top:1px solid #e6e7ec;display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:#6b6f7c}
+.bc{display:flex;overflow:hidden}.bc i{display:block;height:100%;background:#1c73a4;flex:none}
+.ft{margin-top:12px;padding-top:12px;border-top:1px solid #e6e7ec;display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:#6b6f7c}
 .ft b{color:#16161d}
 </style>
 </head>
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (2) · warna logo BeroPrint</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (3) · nota landscape</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
     <button class="btn" id="bPrint" type="button">Cetak</button>
-    <label class="lay">Ukuran kertas<select id="fLay"><option value="4r">4R (10×15 cm), 1 nota</option><option value="a4">A4, isi 4 nota + garis potong</option></select></label>
+    <label class="lay">Ukuran kertas<select id="fLay"><option value="4r">4R landscape (15×10 cm), 1 nota</option><option value="a4">A4 landscape, isi 4 nota + garis potong</option></select></label>
     <button class="btn wa" id="bWaImg" type="button">Kirim ke WA (gambar)</button>
     <button class="btn" id="bNew" type="button">Nota baru</button>
   </div>
@@ -276,7 +279,7 @@ textarea{min-height:64px;resize:vertical}
       <label>Alamat<textarea id="sAddr"></textarea></label>
       <div class="g2">
         <label>No. WhatsApp<input id="sWa" inputmode="tel"></label>
-        <label>Isi pesan QR<input id="sMsg"></label>
+        <label hidden>Isi pesan QR<input id="sMsg"></label>
       </div>
       <label>No. WA tujuan kirim nota (dipakai kalau No. WA pelanggan kosong)<input id="sWaTo" inputmode="tel"></label>
       <div class="g2">
@@ -292,7 +295,7 @@ textarea{min-height:64px;resize:vertical}
       <label>No./link e-wallet (opsional)<input id="sEwLink" placeholder="mis. DANA 0812xxxx"></label></div>
       <div class="upl"><img id="pEw" alt="QR e-wallet" hidden><label class="btn" style="color:var(--ink)">Unggah QR e-wallet<input type="file" id="fEw" accept="image/*" hidden></label><button class="btn" type="button" id="xEw">Hapus</button></div>
       <fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:10px;margin:0">
-        <legend style="font-size:13px;font-weight:700;padding:0 4px">Info pendampingan buat barcode</legend>
+        <legend style="font-size:13px;font-weight:700;padding:0 4px">Info &amp; QR barcode BBM (pojok kanan atas nota)</legend>
         <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sPOn" style="width:22px;min-height:22px"> Tampilkan di nota</label>
         <label>Judul<input id="sPT"></label>
         <label>Keterangan singkat<textarea id="sPD"></textarea></label>
@@ -311,13 +314,13 @@ textarea{min-height:64px;resize:vertical}
     <div class="cmyk"><i></i><i></i><i></i><i></i></div>
     <div class="nb">
       <div class="nh">
-        <div class="logo" id="nLogo"><span>BP</span></div>
+        <div class="logo" id="nLogo"></div>
         <div>
           <p class="bn" id="nName"></p>
           <div class="tg" id="nTag"></div>
           <div class="ad"><span id="nAddr"></span><br>WhatsApp: <b id="nWa"></b></div>
         </div>
-        <div class="qrw"><img id="nQr" alt="QR WhatsApp"><small>Scan untuk order via WA</small><span class="ql" id="nQrL"></span></div>
+        <div class="promo" id="nPromo"><img id="nPQr" alt="QR barcode BBM"><div><small id="nPBy"></small><strong id="nPT"></strong><p id="nPD"></p><span class="ql" id="nPL"></span></div></div>
       </div>
 
       <div class="meta">
@@ -326,17 +329,16 @@ textarea{min-height:64px;resize:vertical}
         <div><small>Kepada</small><strong id="nCust"></strong></div>
       </div>
 
-      <div class="tw">
-        <table class="nt">
-          <thead><tr><th class="c">No</th><th>Nama barang</th><th class="q">Qty</th><th class="r">Harga</th><th class="r">Subtotal</th></tr></thead>
-          <tbody id="nRows"></tbody>
-        </table>
-        <div class="stamp" id="nStamp">LUNAS<small id="nStampD"></small></div>
-      </div>
-      <p class="terb"><b>Terbilang:</b> <span id="nTerb"></span></p>
-
-      <div class="nf">
+      <div class="nmain">
         <div>
+          <div class="tw">
+            <table class="nt">
+              <thead><tr><th class="c">No</th><th>Nama barang</th><th class="q">Qty</th><th class="r">Harga</th><th class="r">Subtotal</th></tr></thead>
+              <tbody id="nRows"></tbody>
+            </table>
+            <div class="stamp" id="nStamp">LUNAS<small id="nStampD"></small></div>
+          </div>
+          <p class="terb"><b>Terbilang:</b> <span id="nTerb"></span></p>
           <div class="pay">
             <div>
               <h4>Transfer ke</h4>
@@ -344,8 +346,8 @@ textarea{min-height:64px;resize:vertical}
               <div class="bank" id="nB2"><div class="bnm" id="nBank2"></div><div class="rek" id="nRek2"></div><div class="an">a.n. <span id="nAn2"></span></div></div>
             </div>
             <div class="ew"><h4>E-wallet</h4><div class="box" id="nEw">QR e-wallet</div><small id="nEwL"></small><small class="ewc">Scan untuk bayar</small><span class="ql" id="nEwLink"></span></div>
+            <div class="note" id="nNote"></div>
           </div>
-          <div class="note" id="nNote"></div>
         </div>
         <div class="rc">
           <div class="tot">
@@ -354,7 +356,7 @@ textarea{min-height:64px;resize:vertical}
             <div class="t"><span>Total</span><span id="tTot"></span></div>
             <div><span>DP</span><span id="tDp"></span></div>
             <div id="tPelR"><span>Pelunasan</span><span id="tPel"></span></div>
-            <div class="s" id="tSisaR"><span>Sisa</span><span id="tSisa"></span></div>
+            <div class="s" id="tSisaR"><span id="tSisaL">Sisa</span><span id="tSisa"></span></div>
           </div>
           <div class="sig">
             <div class="two">
@@ -362,10 +364,10 @@ textarea{min-height:64px;resize:vertical}
               <div><h4 style="margin:0;font-size:11px;color:#6b6f7c">Hormat kami</h4><div class="sp"></div><div class="ln" id="sgS"></div></div>
             </div>
           </div>
+          <div class="bc" aria-hidden="true"><i style="width:2px;margin-right:2px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:3px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:3px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:2px"></i><i style="width:3px;margin-right:3px"></i><i style="width:2px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:3px"></i><i style="width:2px;margin-right:3px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:2px"></i></div>
         </div>
       </div>
 
-      <div class="promo" id="nPromo"><img id="nPQr" alt="QR pendampingan barcode"><div><small id="nPBy"></small><strong id="nPT"></strong><p id="nPD"></p><span class="ql" id="nPL"></span></div><div class="bc" aria-hidden="true"><i style="width:2px;margin-right:2px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:3px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:3px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:2px"></i><i style="width:3px;margin-right:3px"></i><i style="width:2px;margin-right:2px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:1px"></i><i style="width:2px;margin-right:3px"></i><i style="width:2px;margin-right:3px"></i><i style="width:2px;margin-right:1px"></i><i style="width:1px;margin-right:3px"></i><i style="width:1px;margin-right:2px"></i><i style="width:1px;margin-right:3px"></i><i style="width:3px;margin-right:1px"></i><i style="width:1px;margin-right:2px"></i><i style="width:2px;margin-right:2px"></i></div></div>
       <div class="ft"><span>Terima kasih sudah mencetak di <b id="nName2"></b></span><span id="nFtWa"></span></div>
     </div>
   </article>
@@ -3122,7 +3124,7 @@ function terbilang(n){n=Math.floor(n);const a=['','satu','dua','tiga','empat','l
  if(!n)return 'nol rupiah';const t=f(n).replace(/\s+/g,' ').trim()+' rupiah';return t.charAt(0).toUpperCase()+t.slice(1)}
 function calc(){const sub=O.items.reduce((s,i)=>s+num(i[1])*num(i[2]),0);const disc=Math.min(num(O.disc),sub);const tot=sub-disc;const dp=Math.min(num(O.dp),tot);const pel=O.lunas?tot-dp:0;const sisa=O.lunas?0:tot-dp;return{sub,disc,tot,dp,pel,sisa}}
 const qrK={};
-function qrImg(){qrTo('nQr','https://wa.me/'+waNum(S.wa)+'?text='+encodeURIComponent(S.msg||''))}
+function qrImg(){}
 function qrTo(id,url){if(qrK[id]===url)return;qrK[id]=url;
  const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),z=6;c.width=c.height=n*z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#16161d';
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*z,r*z,z,z);$(id).src=c.toDataURL('image/png')}
@@ -3142,20 +3144,20 @@ function render(){
  $('nBank').textContent=S.bank;$('nRek').textContent=S.rek;$('nAn').textContent=S.an;
  $('nB2').style.display=S.rek2?'':'none';$('nBank2').textContent=S.bank2;$('nRek2').textContent=S.rek2;$('nAn2').textContent=S.an;
  const E=$('nEw');if(S.ewImg){E.innerHTML='<img alt="">';E.firstChild.src=S.ewImg}else E.textContent='QR e-wallet (unggah di Pengaturan)';
- $('nEwL').textContent=S.ew;$('nEwLink').textContent=S.ewLink||'';$('nEwLink').style.display=S.ewLink?'':'none';$('nQrL').textContent='wa.me/'+waNum(S.wa);
+ $('nEwL').textContent=S.ew;$('nEwLink').textContent=S.ewLink||'';$('nEwLink').style.display=S.ewLink?'':'none';
  const pu=(S.pL||'').trim()||'https://www.barcodebbm.com';$('nPBy').textContent=S.pBy||'';$('nPromo').style.display=S.pOn===false?'none':'';$('nPT').textContent=S.pT;$('nPD').textContent=S.pD;$('nPL').textContent=pu.replace(/^https?:\/\//,'').replace(/\?.*$/,'').replace(/\/$/,'');qrTo('nPQr',pu);$('nNote').textContent=S.note;
  $('tSub').textContent=rp(c.sub);$('tDiscR').style.display=c.disc?'':'none';$('tDisc').textContent='-'+rp(c.disc);$('tTot').textContent=rp(c.tot);
- $('tDp').textContent=rp(c.dp);$('tPelR').style.display=O.lunas&&c.pel?'':'none';$('tPel').textContent=rp(c.pel);
- $('tSisa').textContent=O.lunas?'LUNAS':rp(c.sisa);$('tSisaR').classList.toggle('ok',O.lunas);
+ $('tDp').textContent=c.dp?rp(c.dp):'-';$('tPelR').style.display=O.lunas&&c.pel?'':'none';$('tPel').textContent=rp(c.pel);
+ const nb=!O.lunas&&!c.dp&&c.tot>0;$('tSisaL').textContent=nb?'BELUM BAYAR':'Sisa';$('tSisa').textContent=O.lunas?'LUNAS':rp(c.sisa);$('tSisaR').classList.toggle('ok',O.lunas);
  $('sgC').textContent=O.cust||'Pelanggan';$('sgS').textContent=S.sign;
- $('sSub').textContent=rp(c.sub);$('sTot').textContent=rp(c.tot);$('sDp').textContent=rp(c.dp);$('sPel').textContent=rp(c.pel);$('sPelRow').style.display=O.lunas?'':'none';$('sSisa').textContent=rp(c.sisa);
+ $('sSub').textContent=rp(c.sub);$('sTot').textContent=rp(c.tot);$('sDp').textContent=c.dp?rp(c.dp):'-';$('sPel').textContent=rp(c.pel);$('sPelRow').style.display=O.lunas?'':'none';$('sSisa').textContent=rp(c.sisa);
  $('stL').setAttribute('aria-pressed',O.lunas);$('stB').setAttribute('aria-pressed',!O.lunas);
  const cw=waNum(O.custWa);$('bWa').href='https://wa.me/'+(cw||'')+'?text='+encodeURIComponent(waText(c));
  fit();if($('nLabaBox'))nLaba();
 }
 function waText(c){let t='*NOTA '+S.name+'*\nNo: '+O.no+'\nTanggal: '+fmtDate(O.tgl)+'\nKepada: '+(O.cust||'-')+'\n\n';
  O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+num(i[1])+' x '+rp(num(i[2]))+' = '+rp(num(i[1])*num(i[2]))+'\n'});
- if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+rp(c.dp)+'\n'+(O.lunas?'Status: *LUNAS* ✅':'*Sisa: '+rp(c.sisa)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
+ if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+(c.dp?rp(c.dp):'-')+'\n'+(O.lunas?'Status: *LUNAS* ✅':(c.dp?'*Sisa: ':'*BELUM BAYAR: ')+rp(c.sisa)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
 function saveO(){ls.set('bp_order',O)}function saveS(){ls.set('bp_set',S)}
 function itemsUI(){const box=$('items');box.innerHTML=O.items.map((i,k)=>'<div class="it" data-k="'+k+'"><b>'+(k+1)+'</b><input aria-label="Nama barang '+(k+1)+'" data-f="0" placeholder="Nama barang" value="'+esc(i[0])+'"><input aria-label="Qty" data-f="1" placeholder="Qty" type="number" min="0" inputmode="numeric" value="'+esc(i[1])+'"><input aria-label="Harga" data-f="2" placeholder="Harga" type="number" min="0" step="500" inputmode="numeric" value="'+esc(i[2])+'"><button class="x" type="button" aria-label="Hapus baris">×</button></div>').join('');
  $('chips').innerHTML=(O.items.length<10?'<button class="chip" type="button" data-p="-1">+ Baris kosong</button>':'')+(O.items.length<10?PRE.map((p,k)=>'<button class="chip" type="button" data-p="'+k+'">+ '+esc(p[0])+'</button>').join(''):'<span class="hint">Sudah 10 barang (maksimal satu nota).</span>')}
@@ -3175,7 +3177,7 @@ $('fEw').addEventListener('change',e=>{const f=e.target.files[0];if(f)shrink(f,6
 $('xLogo').addEventListener('click',()=>{S.logo='';saveS();prev();render()});$('xEw').addEventListener('click',()=>{S.ewImg='';saveS();prev();render()});
 $('bNew').addEventListener('click',()=>{ls.set('bp_cnt',(ls.get('bp_cnt')||0)+1);O={no:nextNo(),tgl:today(),cust:'',custWa:'',items:[['',1,0]],disc:0,dp:0,lunas:false};saveO();for(const id in OF)$(id).value=O[OF[id]]??'';itemsUI();render();toast('Nota baru '+O.no+' siap diisi')});
 const nota=$('nota'),stage=$('stage');
-function fit(){const k=Math.min(1,stage.clientWidth/680);nota.style.transform=k<1?'scale('+k+')':'';stage.style.height=nota.offsetHeight*k+'px'}
+function fit(){const k=Math.min(1,stage.clientWidth/960);nota.style.transform=k<1?'scale('+k+')':'';stage.style.height=nota.offsetHeight*k+'px'}
 const ro=new ResizeObserver(fit);ro.observe(stage);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const libs={};function load(src){if((/html2canvas/.test(src)&&window.html2canvas)||(/jspdf/.test(src)&&window.jspdf))return Promise.resolve();return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
@@ -3189,20 +3191,20 @@ async function give(blob,ext,cv){if(dl){try{await dl.save({filename:fname(ext),d
  if(cv){$('ovImg').src=cv.toDataURL('image/png');$('ov').classList.add('on')}else if(ext==='pdf')toast('Simpan PDF tidak tersedia di tampilan ini. Gunakan Simpan gambar.')}
 $('bPng').addEventListener('click',async()=>{toast('Menyiapkan gambar…');try{const cv=await shot();cv.toBlob(b=>give(b,'png',cv),'image/png')}catch(e){toast('Gagal membuat gambar, coba lagi')}});
 $('bPdf').addEventListener('click',async()=>{toast('Menyiapkan PDF…');try{const cv=await shot();await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');give(makePdf(cv),'pdf',cv)}catch(e){toast('Gagal membuat PDF, coba lagi')}});
-const LAY={'4r':{W:102,H:152,cells:[[0,0,102,152]],m:3},a4:{W:210,H:297,cells:[[0,0,105,148.5],[105,0,105,148.5],[0,148.5,105,148.5],[105,148.5,105,148.5]],m:5}};
-function makePdf(cv){const L=LAY[$('fLay').value];const pdf=new jspdf.jsPDF({unit:'mm',format:[L.W,L.H],orientation:'portrait'});const data=cv.toDataURL('image/jpeg',.95),r=cv.height/cv.width;
+const LAY={'4r':{W:152,H:102,cells:[[0,0,152,102]],m:3},a4:{W:297,H:210,cells:[[0,0,148.5,105],[148.5,0,148.5,105],[0,105,148.5,105],[148.5,105,148.5,105]],m:4}};
+function makePdf(cv){const L=LAY[$('fLay').value];const pdf=new jspdf.jsPDF({unit:'mm',format:[L.W,L.H],orientation:L.W>L.H?'landscape':'portrait'});const data=cv.toDataURL('image/jpeg',.95),r=cv.height/cv.width;
  for(const[x,y,w,h]of L.cells){let iw=w-2*L.m,ih=iw*r;if(ih>h-2*L.m){ih=h-2*L.m;iw=ih/r}pdf.addImage(data,'JPEG',x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
- if(L.cells.length>1){pdf.setLineDashPattern([2,2],0);pdf.setDrawColor(150);pdf.setLineWidth(.2);pdf.line(105,0,105,297);pdf.line(0,148.5,210,148.5)}
+ if(L.cells.length>1){pdf.setLineDashPattern([2,2],0);pdf.setDrawColor(150);pdf.setLineWidth(.2);pdf.line(148.5,0,148.5,210);pdf.line(0,105,297,105)}
  return pdf.output('blob')}
 $('fLay').value=ls.get('bp_lay')||'4r';$('fLay').addEventListener('change',e=>ls.set('bp_lay',e.target.value));
 $('bPrint').addEventListener('click',async()=>{toast('Menyiapkan cetakan…');try{const cv=await shot();
  if(framed){await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');toast('Di versi online, cetak lewat PDF ini');give(makePdf(cv),'pdf',cv);return}
  const lay=$('fLay').value,src=cv.toDataURL('image/png');
- $('pgs').textContent='@page{size:'+(lay==='a4'?'A4 portrait':'102mm 152mm')+';margin:0}';
+ $('pgs').textContent='@page{size:'+(lay==='a4'?'A4 landscape':'152mm 102mm')+';margin:0}';
  $('pa').innerHTML=lay==='a4'?'<section class="sheet a4">'+'<div><img alt=""></div>'.repeat(4)+'</section>':'<section class="sheet r4"><img alt=""></section>';
  const ims=$('pa').querySelectorAll('img');let n=0;ims.forEach(i=>{i.onload=()=>{if(++n===ims.length)setTimeout(()=>window.print(),50)};i.src=src})}catch(e){toast('Gagal menyiapkan cetakan, coba lagi')}});
 $('ovX').addEventListener('click',()=>{$('ov').classList.remove('on');$('ovWa').hidden=true;$('ovP').textContent='Tekan lama (HP) atau klik kanan (komputer) pada gambar untuk menyimpannya.'});
-function caption(){const c=calc();return 'Nota '+S.name+' No. '+O.no+(O.cust?' a.n. '+O.cust:'')+'\nTotal: '+rp(c.tot)+' | DP: '+rp(c.dp)+' | '+(O.lunas?'LUNAS':'Sisa: '+rp(c.sisa))+'\nTerima kasih sudah mencetak di '+S.name+' 🙏'}
+function caption(){const c=calc();return 'Nota '+S.name+' No. '+O.no+(O.cust?' a.n. '+O.cust:'')+'\nTotal: '+rp(c.tot)+' | DP: '+(c.dp?rp(c.dp):'-')+' | '+(O.lunas?'LUNAS':(c.dp?'Sisa: ':'BELUM BAYAR: ')+rp(c.sisa))+'\nTerima kasih sudah mencetak di '+S.name+' 🙏'}
 async function copyCap(){try{await navigator.clipboard.writeText(caption());return true}catch(e){return false}}
 $('ovCap').addEventListener('click',async()=>toast(await copyCap()?'Keterangan disalin':'Tidak bisa menyalin di tampilan ini'));
 const isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
