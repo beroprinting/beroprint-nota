@@ -277,6 +277,7 @@ textarea{min-height:64px;resize:vertical}
         <label>No. WhatsApp<input id="sWa" inputmode="tel"></label>
         <label>Isi pesan QR<input id="sMsg"></label>
       </div>
+      <label>No. WA tujuan kirim nota (dipakai kalau No. WA pelanggan kosong)<input id="sWaTo" inputmode="tel"></label>
       <div class="g2">
         <label>Bank<input id="sBank"></label>
         <label>No. rekening<input id="sRek" inputmode="numeric"></label>
@@ -3096,7 +3097,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={name:'BeroPrint',tag:'Digital printing • Desain • Merchandise',addr:'Jl. Contoh Raya No. 12, Kel. Sukamaju, Kota Anda 12345',wa:'081234567890',msg:'Saya mau cetak',bank:'BCA',rek:'1234567890',an:'BeroPrint',bank2:'',rek2:'',ew:'QRIS',ewLink:'',pOn:true,pT:'Pendampingan daftar barcode BBM Biosolar & Pertalite',pD:'Daftar lewat www.barcodebbm.com, data langsung tercatat di sistem. Scan QR untuk mulai.',pL:'https://www.barcodebbm.com',pBy:'Admin Barcode BBM',sign:'Admin BeroPrint',note:'Barang yang sudah dicetak tidak dapat dikembalikan. Pesanan diproses setelah DP diterima. Simpan nota ini sebagai bukti pengambilan.',logo:'',ewImg:''};
+const DEF={name:'BeroPrint',tag:'Digital printing • Desain • Merchandise',addr:'Jl. Contoh Raya No. 12, Kel. Sukamaju, Kota Anda 12345',wa:'081234567890',msg:'Saya mau cetak',bank:'BCA',rek:'1234567890',an:'BeroPrint',bank2:'',rek2:'',waTo:'085156675858',ew:'QRIS',ewLink:'',pOn:true,pT:'Pendampingan daftar barcode BBM Biosolar & Pertalite',pD:'Daftar lewat www.barcodebbm.com, data langsung tercatat di sistem. Scan QR untuk mulai.',pL:'https://www.barcodebbm.com',pBy:'Admin Barcode BBM',sign:'Admin BeroPrint',note:'Barang yang sudah dicetak tidak dapat dikembalikan. Pesanan diproses setelah DP diterima. Simpan nota ini sebagai bukti pengambilan.',logo:'',ewImg:''};
 const PRE=[['Cetak dokumen A4 warna',2000],['Brosur A5 art paper 150gr',1200],['Kartu nama 2 sisi (1 box)',45000],['Stiker vinyl A3+',12000],['Spanduk / banner per m²',25000],['X-banner 60×160 + rangka',85000],['Undangan + amplop',3500],['Mug custom',35000]];
 const SAMPLE={no:'',tgl:'',cust:'Ibu Rina',custWa:'',items:[['Brosur A5 art paper 150gr',500,1200],['Kartu nama 2 sisi (1 box)',3,45000],['Stiker vinyl A3+',10,12000],['X-banner 60×160 + rangka',1,85000]],disc:0,dp:500000,lunas:true};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Gambar terlalu besar untuk disimpan di browser')}}};
@@ -3161,7 +3162,7 @@ $('items').addEventListener('click',e=>{if(!e.target.classList.contains('x'))ret
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||O.items.length>=10)return;const p=+b.dataset.p;O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push(p<0?['',1,0]:[PRE[p][0],1,PRE[p][1]]);saveO();itemsUI();render();const ins=$('items').querySelectorAll('.it:last-child input');(p<0?ins[0]:ins[1])?.focus()});
 const OF={fNo:'no',fTgl:'tgl',fCust:'cust',fCustWa:'custWa',fDisc:'disc',fDp:'dp'};
 for(const id in OF){$(id).value=O[OF[id]]??'';$(id).addEventListener('input',e=>{O[OF[id]]=e.target.value;saveO();render()})}
-const SF={sName:'name',sTag:'tag',sAddr:'addr',sWa:'wa',sMsg:'msg',sBank:'bank',sRek:'rek',sAn:'an',sBank2:'bank2',sRek2:'rek2',sEw:'ew',sEwLink:'ewLink',sPT:'pT',sPD:'pD',sPL:'pL',sPBy:'pBy',sSign:'sign',sNote:'note'};
+const SF={sName:'name',sTag:'tag',sAddr:'addr',sWa:'wa',sWaTo:'waTo',sMsg:'msg',sBank:'bank',sRek:'rek',sAn:'an',sBank2:'bank2',sRek2:'rek2',sEw:'ew',sEwLink:'ewLink',sPT:'pT',sPD:'pD',sPL:'pL',sPBy:'pBy',sSign:'sign',sNote:'note'};
 for(const id in SF){$(id).value=S[SF[id]]??'';$(id).addEventListener('input',e=>{S[SF[id]]=e.target.value;saveS();render()})}
 $('sPOn').checked=S.pOn!==false;$('sPOn').addEventListener('change',e=>{S.pOn=e.target.checked;saveS();render()});
 $('stL').addEventListener('click',()=>{O.lunas=true;saveO();render()});$('stB').addEventListener('click',()=>{O.lunas=false;saveO();render()});
@@ -3202,13 +3203,23 @@ $('ovX').addEventListener('click',()=>{$('ov').classList.remove('on');$('ovWa').
 function caption(){const c=calc();return 'Nota '+S.name+' No. '+O.no+(O.cust?' a.n. '+O.cust:'')+'\nTotal: '+rp(c.tot)+' | DP: '+rp(c.dp)+' | '+(O.lunas?'LUNAS':'Sisa: '+rp(c.sisa))+'\nTerima kasih sudah mencetak di '+S.name+' 🙏'}
 async function copyCap(){try{await navigator.clipboard.writeText(caption());return true}catch(e){return false}}
 $('ovCap').addEventListener('click',async()=>toast(await copyCap()?'Keterangan disalin':'Tidak bisa menyalin di tampilan ini'));
-$('bWaImg').addEventListener('click',async()=>{const cp=copyCap();toast('Menyiapkan gambar nota…');let cv;try{cv=await shot()}catch(e){toast('Gagal membuat gambar, coba lagi');return}
- const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],fname('png'),{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:caption()});return}catch(e){if(e&&e.name==='AbortError')return}}
- const copied=await cp;await give(blob,'png',null);
- $('ovImg').src=cv.toDataURL('image/png');$('ovWaGo').href='https://wa.me/'+waNum(O.custWa)+'?text='+encodeURIComponent(caption());
- $('ovP').textContent='Gambar nota sudah disimpan. Buka WhatsApp, lampirkan gambar itu, lalu '+(copied?'tempel keterangan yang sudah disalin.':'tekan Salin keterangan dan tempel di kolom keterangan.');
- $('ovWa').hidden=false;$('ov').classList.add('on')});
+const isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+let lastBlob=null;
+const waTo=()=>waNum(O.custWa)||waNum(S.waTo);
+const waUrl=()=>'https://wa.me/'+waTo()+'?text='+encodeURIComponent(caption());
+async function copyImg(b){try{if(!window.ClipboardItem||!navigator.clipboard?.write)return false;await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);return true}catch(e){return false}}
+$('ovWaGo').addEventListener('click',()=>{if(lastBlob)copyImg(lastBlob)});
+$('bWaImg').addEventListener('click',async()=>{toast('Menyiapkan gambar nota…');let cv;try{cv=await shot()}catch(e){toast('Gagal membuat gambar, coba lagi');return}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const file=new File([blob],fname('png'),{type:'image/png'});
+ if(isMob&&navigator.canShare&&navigator.canShare({files:[file]})){copyCap();try{await navigator.share({files:[file],text:caption()});return}catch(e){if(e&&e.name==='AbortError')return}}
+ $('ovImg').src=cv.toDataURL('image/png');$('ovWaGo').href=waUrl();$('ovWa').hidden=false;
+ const n=waShow(waTo().replace(/^62/,'0'));
+ if(!isMob&&await copyImg(blob)){let w=null;try{w=window.open(waUrl(),'_blank')}catch(e){}
+  $('ovP').textContent='Gambar nota sudah disalin. '+(w?'WhatsApp sedang dibuka ke '+n+'.':'Tekan Buka WhatsApp (ke '+n+').')+' Di kolom chat tekan Ctrl+V lalu Enter.';
+  $('ov').classList.add('on');return}
+ const copied=await copyCap();await give(blob,'png',null);
+ $('ovP').textContent='Gambar nota sudah disimpan. Tekan Buka WhatsApp (ke '+n+'), lampirkan gambar itu, lalu '+(copied?'tempel keterangan yang sudah disalin.':'tekan Salin keterangan dan tempel di kolom keterangan.');
+ $('ov').classList.add('on')});
 const KDP={name:'Brosur A5 art paper 150gr',p:1,l:1,q:100,b:600,t:400,f:0,o:0,w:5,mg:40,r:'100'},KDM={name:'Spanduk flexi 280gr',p:3,l:1,q:1,b:9000,t:6000,f:5000,o:0,w:3,mg:50,r:'1000'};
 let KS=ls.get('bp_calc2')||{m2:false,P:Object.assign({},KDP),M:Object.assign({},KDM)};
 let K;function kcur(){K=KS.m2?KS.M:KS.P;K.m2=KS.m2}kcur();
