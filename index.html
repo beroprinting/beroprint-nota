@@ -165,7 +165,7 @@ textarea{min-height:64px;resize:vertical}
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (4) · baris Belum bayar</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (5) · angka pakai titik ribuan</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -184,10 +184,10 @@ textarea{min-height:64px;resize:vertical}
       <div class="seg" role="group" aria-label="Jenis hitungan"><button type="button" id="kmP" aria-pressed="true">Per lembar / pcs</button><button type="button" id="kmM" aria-pressed="false">Per m² (banner)</button></div>
       <label>Nama produk<input id="kName" placeholder="mis. Brosur A5 art paper"></label>
       <div class="g2 onlyM"><label>Panjang (m)<input id="kP" type="number" min="0" step="0.1" inputmode="decimal"></label><label>Lebar (m)<input id="kL" type="number" min="0" step="0.1" inputmode="decimal"></label></div>
-      <label>Jumlah pesanan (pcs)<input id="kQ" type="number" min="1" inputmode="numeric"></label>
+      <label>Jumlah pesanan (pcs)<input id="kQ" class="money" type="text" inputmode="numeric"></label>
       <h3 class="sub">Modal <span class="onlyP">per pcs</span><span class="onlyM">per m²</span></h3>
-      <div class="g2"><label>Bahan / kertas (Rp)<input id="kB" type="number" min="0" inputmode="numeric"></label><label>Tinta / toner (Rp)<input id="kT" type="number" min="0" inputmode="numeric"></label></div>
-      <div class="g2"><label>Finishing per pcs (Rp)<input id="kF" type="number" min="0" inputmode="numeric" placeholder="laminasi, potong, mata ayam"></label><label>Biaya per order (Rp)<input id="kO" type="number" min="0" inputmode="numeric" placeholder="desain, setting"></label></div>
+      <div class="g2"><label>Bahan / kertas (Rp)<input id="kB" class="money" type="text" inputmode="numeric"></label><label>Tinta / toner (Rp)<input id="kT" class="money" type="text" inputmode="numeric"></label></div>
+      <div class="g2"><label>Finishing per pcs (Rp)<input id="kF" class="money" type="text" inputmode="numeric" placeholder="laminasi, potong, mata ayam"></label><label>Biaya per order (Rp)<input id="kO" class="money" type="text" inputmode="numeric" placeholder="desain, setting"></label></div>
       <label>Rusak / cadangan (%)<input id="kW" type="number" min="0" max="50" inputmode="decimal"></label>
       <h3 class="sub">Untung</h3>
       <div class="g2"><label>Untung (%)<input id="kM" type="number" min="0" inputmode="decimal"></label><label>Pembulatan harga<select id="kR"><option value="1">Tidak</option><option value="100">Rp100</option><option value="500">Rp500</option><option value="1000">Rp1.000</option><option value="5000">Rp5.000</option></select></label></div>
@@ -245,7 +245,7 @@ textarea{min-height:64px;resize:vertical}
     <div class="chips" id="chips"></div>
     <p class="hint">Ketuk tombol di atas untuk menambah barang yang sering dicetak, lalu ubah harganya.</p>
     <div class="sum">
-      <label style="grid-template-columns:1fr 140px;align-items:center">Diskon (Rp)<input id="fDisc" type="number" min="0" step="500" inputmode="numeric"></label>
+      <label style="grid-template-columns:1fr 140px;align-items:center">Diskon (Rp)<input id="fDisc" class="money" type="text" inputmode="numeric"></label>
       <div><span>Subtotal</span><span id="sSub"></span></div>
       <div class="big"><span>Total</span><span id="sTot"></span></div>
     </div>
@@ -258,7 +258,7 @@ textarea{min-height:64px;resize:vertical}
         <button type="button" id="stL" aria-pressed="true">LUNAS</button>
         <button type="button" id="stB" aria-pressed="false">Belum lunas</button>
       </div>
-      <label>Sudah DP (Rp)<input id="fDp" type="number" min="0" step="1000" inputmode="numeric"></label>
+      <label>Sudah DP (Rp)<input id="fDp" class="money" type="text" inputmode="numeric"></label>
       <div class="sum" style="margin-top:0">
         <div><span>DP</span><span id="sDp"></span></div>
         <div id="sPelRow"><span>Pelunasan</span><span id="sPel"></span></div>
@@ -3161,13 +3161,17 @@ function waText(c){let t='*NOTA '+S.name+'*\nNo: '+O.no+'\nTanggal: '+fmtDate(O.
  O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+num(i[1])+' x '+rp(num(i[2]))+' = '+rp(num(i[1])*num(i[2]))+'\n'});
  if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+(c.dp?rp(c.dp):'-')+'\n'+(O.lunas?'Status: *LUNAS* ✅':(c.dp?'*Sisa: ':'*BELUM BAYAR: ')+rp(c.sisa)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
 function saveO(){ls.set('bp_order',O)}function saveS(){ls.set('bp_set',S)}
-function itemsUI(){const box=$('items');box.innerHTML=O.items.map((i,k)=>'<div class="it" data-k="'+k+'"><b>'+(k+1)+'</b><input aria-label="Nama barang '+(k+1)+'" data-f="0" placeholder="Nama barang" value="'+esc(i[0])+'"><input aria-label="Qty" data-f="1" placeholder="Qty" type="number" min="0" inputmode="numeric" value="'+esc(i[1])+'"><input aria-label="Harga" data-f="2" placeholder="Harga" type="number" min="0" step="500" inputmode="numeric" value="'+esc(i[2])+'"><button class="x" type="button" aria-label="Hapus baris">×</button></div>').join('');
+function fmtN(v){const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLocaleString('id-ID'):''}
+const val=el=>el.classList.contains('money')?el.value.replace(/\D/g,''):el.value;
+const setV=(el,v)=>{el.value=el.classList.contains('money')?fmtN(v):(v??'')};
+document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('money'))return;const pos=el.selectionStart??el.value.length;const before=el.value.slice(0,pos).replace(/\D/g,'').length;el.value=fmtN(el.value);let i=0,n=0;while(i<el.value.length&&n<before){if(/\d/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch(_){}},true);
+function itemsUI(){const box=$('items');box.innerHTML=O.items.map((i,k)=>'<div class="it" data-k="'+k+'"><b>'+(k+1)+'</b><input aria-label="Nama barang '+(k+1)+'" data-f="0" placeholder="Nama barang" value="'+esc(i[0])+'"><input aria-label="Qty" data-f="1" placeholder="Qty" class="money" type="text" inputmode="numeric" value="'+fmtN(i[1])+'"><input aria-label="Harga" data-f="2" placeholder="Harga" class="money" type="text" inputmode="numeric" value="'+fmtN(i[2])+'"><button class="x" type="button" aria-label="Hapus baris">×</button></div>').join('');
  $('chips').innerHTML=(O.items.length<10?'<button class="chip" type="button" data-p="-1">+ Baris kosong</button>':'')+(O.items.length<10?PRE.map((p,k)=>'<button class="chip" type="button" data-p="'+k+'">+ '+esc(p[0])+'</button>').join(''):'<span class="hint">Sudah 10 barang (maksimal satu nota).</span>')}
-$('items').addEventListener('input',e=>{const r=e.target.closest('.it');if(!r)return;O.items[+r.dataset.k][+e.target.dataset.f]=e.target.dataset.f==='0'?e.target.value:e.target.value;saveO();render()});
+$('items').addEventListener('input',e=>{const r=e.target.closest('.it');if(!r)return;O.items[+r.dataset.k][+e.target.dataset.f]=val(e.target);saveO();render()});
 $('items').addEventListener('click',e=>{if(!e.target.classList.contains('x'))return;O.items.splice(+e.target.closest('.it').dataset.k,1);if(!O.items.length)O.items.push(['',1,0]);saveO();itemsUI();render()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||O.items.length>=10)return;const p=+b.dataset.p;O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push(p<0?['',1,0]:[PRE[p][0],1,PRE[p][1]]);saveO();itemsUI();render();const ins=$('items').querySelectorAll('.it:last-child input');(p<0?ins[0]:ins[1])?.focus()});
 const OF={fNo:'no',fTgl:'tgl',fCust:'cust',fCustWa:'custWa',fDisc:'disc',fDp:'dp'};
-for(const id in OF){$(id).value=O[OF[id]]??'';$(id).addEventListener('input',e=>{O[OF[id]]=e.target.value;saveO();render()})}
+for(const id in OF){setV($(id),O[OF[id]]);$(id).addEventListener('input',e=>{O[OF[id]]=val(e.target);saveO();render()})}
 const SF={sName:'name',sTag:'tag',sAddr:'addr',sWa:'wa',sWaTo:'waTo',sMsg:'msg',sBank:'bank',sRek:'rek',sAn:'an',sBank2:'bank2',sRek2:'rek2',sEw:'ew',sEwLink:'ewLink',sPT:'pT',sPD:'pD',sPL:'pL',sPBy:'pBy',sSign:'sign',sNote:'note'};
 for(const id in SF){$(id).value=S[SF[id]]??'';$(id).addEventListener('input',e=>{S[SF[id]]=e.target.value;saveS();render()})}
 $('sPOn').checked=S.pOn!==false;$('sPOn').addEventListener('change',e=>{S.pOn=e.target.checked;saveS();render()});
@@ -3177,7 +3181,7 @@ function prev(){$('pLogo').hidden=!S.logo;if(S.logo)$('pLogo').src=S.logo;$('pEw
 $('fLogo').addEventListener('change',e=>{const f=e.target.files[0];if(f)shrink(f,320,d=>{S.logo=d;saveS();prev();render()})});
 $('fEw').addEventListener('change',e=>{const f=e.target.files[0];if(f)shrink(f,600,d=>{S.ewImg=d;saveS();prev();render()})});
 $('xLogo').addEventListener('click',()=>{S.logo='';saveS();prev();render()});$('xEw').addEventListener('click',()=>{S.ewImg='';saveS();prev();render()});
-$('bNew').addEventListener('click',()=>{ls.set('bp_cnt',(ls.get('bp_cnt')||0)+1);O={no:nextNo(),tgl:today(),cust:'',custWa:'',items:[['',1,0]],disc:0,dp:0,lunas:false};saveO();for(const id in OF)$(id).value=O[OF[id]]??'';itemsUI();render();toast('Nota baru '+O.no+' siap diisi')});
+$('bNew').addEventListener('click',()=>{ls.set('bp_cnt',(ls.get('bp_cnt')||0)+1);O={no:nextNo(),tgl:today(),cust:'',custWa:'',items:[['',1,0]],disc:0,dp:0,lunas:false};saveO();for(const id in OF)setV($(id),O[OF[id]]);itemsUI();render();toast('Nota baru '+O.no+' siap diisi')});
 const nota=$('nota'),stage=$('stage');
 function fit(){const k=Math.min(1,stage.clientWidth/960);nota.style.transform=k<1?'scale('+k+')':'';stage.style.height=nota.offsetHeight*k+'px'}
 const ro=new ResizeObserver(fit);ro.observe(stage);
@@ -3243,8 +3247,8 @@ function nLaba(){const c=calc();const m=O.items.reduce((s,i)=>s+(i[3]!=null?num(
  const box=$('nLabaBox');if(!all){box.innerHTML='<p class="hint">Nota masih kosong.</p>';return}
  const sub=O.items.reduce((s,i)=>s+(i[3]!=null?num(i[1])*num(i[2]):0),0);const disc=c.sub?c.disc*sub/c.sub:0;
  box.innerHTML='<div><span>Barang dengan modal tercatat</span><span>'+known+' dari '+all+'</span></div><div><span>Penjualan barang itu</span><span>'+rp(sub-disc)+'</span></div><div><span>Modalnya</span><span>'+rp(m)+'</span></div><div class="big"><span>Perkiraan laba</span><span>'+rp(sub-disc-m)+'</span></div>'}
-function kfill(){for(const id in KF)$(id).value=K[KF[id]]??''}
-for(const id in KF)$(id).addEventListener('input',e=>{K[KF[id]]=e.target.value;ksave();krender()});
+function kfill(){for(const id in KF)setV($(id),K[KF[id]])}
+for(const id in KF)$(id).addEventListener('input',e=>{K[KF[id]]=val(e.target);ksave();krender()});
 function kmode(m){KS.m2=m;kcur();ksave();kfill();krender()}
 $('kmP').addEventListener('click',()=>kmode(false));$('kmM').addEventListener('click',()=>kmode(true));
 $('kReset').addEventListener('click',()=>{Object.assign(K,{name:'',q:1,b:0,t:0,f:0,o:0,w:0});ksave();kfill();krender()});
@@ -3253,11 +3257,11 @@ $('kToNota').addEventListener('click',()=>{const c=kcalc();if(O.items.length>=10
  O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push([nm,c.q,c.unit,Math.round(c.per)]);saveO();itemsUI();render();nLaba();toast('Masuk ke nota: '+nm)});
 function tab(k){$('tabN').setAttribute('aria-selected',!k);$('tabK').setAttribute('aria-selected',k);$('notaView').hidden=k;$('calcView').hidden=!k;$('topActs').style.display=k?'none':'';if(k)krender();else fit();try{history.replaceState(null,'',k?'#kalkulator':'#nota')}catch(e){}}
 $('tabN').addEventListener('click',()=>tab(false));$('tabK').addEventListener('click',()=>tab(true));
-const KEYS=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','000','.','='];
+const KEYS=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','000',',','='];
 $('keys').innerHTML=KEYS.map(k=>'<button type="button" class="'+(k==='='?'eq':/[÷×−+()C]/.test(k)?'op':'')+'">'+k+'</button>').join('');
-let cx='';function cshow(){$('cDisp').value=cx||'0'}
+let cx='';function cshow(){$('cDisp').value=(cx||'0').replace(/\d+/g,(m,o,str)=>str[o-1]===','?m:Number(m).toLocaleString('id-ID'))}
 $('keys').addEventListener('click',e=>{const k=e.target.closest('button')?.textContent;if(!k)return;
- if(k==='C')cx='';else if(k==='='){try{const ex=cx.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');if(!/^[\d.+\-*/() ]+$/.test(ex))throw 0;const v=Function('return ('+ex+')')();cx=Number.isFinite(v)?String(Math.round(v*100)/100):''}catch(_){cx='';toast('Hitungan tidak valid')}}else cx+=k;cshow()});
+ if(k==='C')cx='';else if(k==='='){try{const ex=cx.replace(/,/g,'.').replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');if(!/^[\d.+\-*/() ]+$/.test(ex))throw 0;const v=Function('return ('+ex+')')();cx=Number.isFinite(v)?String(Math.round(v*100)/100).replace('.',','):''}catch(_){cx='';toast('Hitungan tidak valid')}}else cx+=k;cshow()});
 kfill();cshow();if(location.hash==='#kalkulator')tab(true);
 
 prev();itemsUI();render();document.fonts&&document.fonts.ready.then(fit);
