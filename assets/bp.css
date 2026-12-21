@@ -1,34 +1,84 @@
-/* BeroPrint: gaya bersama katalog & admin */
+/* BeroPrint: gaya bersama katalog & admin
+   Arah desain "Lembar Cetak": kanvas abu kertas, panel putih membulat besar,
+   satu kartu aksen oranye bertekstur titik halftone, tombol tinta gelap,
+   navigasi pil, dan titik status. */
 :root{
-  --blue:#1c73a4; --blue-ink:#155a81; --orange:#ef5027; --orange-ink:#c93d18;
-  --ink:#14171f; --mut:#5c6373; --line:#e3e6ec; --bg:#f6f4f0; --panel:#fff;
-  --ok:#1f8a4c; --warn:#b26a00; --off:#8a8f9c;
-  --r:16px; --shadow:0 1px 2px rgba(20,23,31,.06),0 8px 24px -12px rgba(20,23,31,.18);
+  --blue:#1c73a4; --blue-ink:#155a81; --blue-soft:#e6f0f6;
+  --orange:#ef5027; --orange-ink:#c93d18; --orange-soft:#fdebe5;
+  --ink:#16181d; --ink-2:#2a2d35; --mut:#636874; --line:#e6e4df; --line-2:#efede9;
+  --canvas:#ecebe7; --sheet:#f6f5f2; --panel:#fff;
+  --ok:#1f8a4c; --ok-soft:#e5f4ea; --warn:#b26a00; --warn-soft:#fbf0dc; --off:#80858f; --off-soft:#efeff0;
+  --r:24px; --r-sm:16px; --r-xs:12px;
+  --shadow:0 1px 2px rgba(22,24,29,.04);
+  --halftone:radial-gradient(rgba(255,255,255,.28) 1.3px,transparent 1.6px) 0 0/11px 11px;
   font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  color:var(--ink); background:var(--bg);
+  color:var(--ink); background:var(--canvas);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--blue)}
 img{max-width:100%;display:block}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.brand img{width:36px;height:36px}
-.brand b{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--blue)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* Lembar utama: satu permukaan terang di atas kanvas */
+.sheet{background:var(--sheet);border-radius:32px;padding:14px;margin:16px auto}
+.panel{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+
+/* Merek */
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand img{width:34px;height:34px}
+.brand b{font-size:21px;font-weight:800;letter-spacing:-.035em;color:var(--blue)}
+
+/* Bar atas berbentuk pil */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill-box{background:var(--panel);border-radius:999px;padding:6px;display:flex;align-items:center;gap:4px}
+.pill-box.brandbox{padding:6px 18px 6px 8px}
+.seg a,.seg button{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:0;background:transparent;
+  font:inherit;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;cursor:pointer;white-space:nowrap}
+.seg a:hover,.seg button:hover{color:var(--ink)}
+.seg [aria-current="page"],.seg [aria-pressed="true"]{background:var(--ink);color:#fff}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
+.icon-btn:hover{border-color:var(--ink)}
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;
   border-radius:999px;border:1px solid transparent;font:inherit;font-weight:700;font-size:15px;
   text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#000}
 .btn-primary{background:var(--orange);color:#fff}
 .btn-primary:hover{background:var(--orange-ink)}
 .btn-blue{background:var(--blue);color:#fff}
 .btn-blue:hover{background:var(--blue-ink)}
+.btn-soft{background:var(--line-2);color:var(--ink)}
+.btn-soft:hover{background:var(--line)}
 .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--ink)}
-.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid rgba(28,115,164,.45);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid rgba(28,115,164,.45);outline-offset:2px}
+
+/* Kartu aksen oranye bertekstur halftone */
+.accent{background:var(--halftone),linear-gradient(150deg,#f46a3f 0%,var(--orange) 55%,#e2461d 100%);color:#fff}
+
+/* Titik status */
+.dot{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+.st-tersedia{color:var(--ok)} .chip-st.st-tersedia{background:var(--ok-soft)}
+.st-terbatas{color:var(--warn)} .chip-st.st-terbatas{background:var(--warn-soft)}
+.st-habis{color:var(--off)} .chip-st.st-habis{background:var(--off-soft)}
+.st-pesan{color:var(--blue)} .chip-st.st-pesan{background:var(--blue-soft)}
+
+/* Kolom isian */
 .field{display:grid;gap:6px;font-size:14px;font-weight:600}
-.field input,.field select,.field textarea{font:inherit;font-weight:500;font-size:16px;padding:11px 14px;border:1px solid var(--line);
-  border-radius:12px;background:#fff;color:var(--ink)}
+.field input,.field select,.field textarea{font:inherit;font-weight:500;font-size:16px;padding:12px 16px;border:1px solid var(--line);
+  border-radius:14px;background:#fff;color:var(--ink)}
+.search{position:relative;display:block}
+.search input{width:100%;font:inherit;font-size:15px;padding:11px 16px 11px 42px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+
 .muted{color:var(--mut)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.sheet{border-radius:24px;padding:10px;margin:10px auto}.panel{padding:18px;border-radius:20px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
