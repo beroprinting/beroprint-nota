@@ -349,6 +349,9 @@ grant execute on function public.post_nota_sale(uuid,text,date,integer,integer,i
 grant execute on function public.void_nota_sale(uuid,text) to authenticated;
 revoke all on function public.apply_stock_movement() from public, anon, authenticated;
 revoke all on function public.sync_availability() from public, anon, authenticated;
+-- TRUNCATE melewati RLS: cabut dari peran API (bawaan Supabase bisa memberikannya)
+revoke truncate, references, trigger on public.products, public.product_private, public.stock_movements,
+  public.nota_sales, public.nota_sale_lines, public.admins from anon, authenticated;
 
 -- Minta PostgREST memuat ulang struktur tabel
 notify pgrst, 'reload schema';
