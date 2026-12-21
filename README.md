@@ -22,7 +22,7 @@ Pratinjau katalog dengan produk contoh: buka `/?demo=1`.
 
 ## Supabase
 
-Proyek: **beroprint-web** (organisasi *beroprint*, paket gratis, region Singapura), akun beroprinting@gmail.com.
+Proyek: **beroprint-web** (organisasi *beroprint*, paket gratis, region Singapura), memakai akun Supabase usaha BeroPrint.
 Skema `supabase/schema.sql` sudah dijalankan dan pendaftaran pengguna umum sudah dimatikan.
 
 Mendaftarkan admin (sekali saja):
