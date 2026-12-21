@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · BeroPrint</title>
+<meta name="theme-color" content="#14171f">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/bp.css">
+<style>
+body{background:#eef0f3}
+.bar{background:var(--ink);color:#fff}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.bar .brand b{color:#fff}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--orange);color:#fff;border-radius:6px;padding:3px 7px}
+.bar .who{display:flex;align-items:center;gap:12px;font-size:14px;color:#c9cdd6}
+.bar .btn-ghost{color:#fff;border-color:#3a3f4b;min-height:38px}
+.panel{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:28px}
+.login{max-width:420px;margin:56px auto}
+.login h1{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.login form{display:grid;gap:14px;margin-top:20px}
+.msg{font-size:14px;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fdecea;color:#8a1c0c}
+.msg.info{background:#e8f2f8;color:#0f4a6b}
+.private{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:18px}
+h2.sec{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:34px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px;text-decoration:none;color:inherit;border:1px solid transparent;min-height:150px}
+a.tile:hover{border-color:var(--blue)}
+.tile b{font-size:17px}
+.tile span{color:var(--mut);font-size:14px;line-height:1.45}
+.tile .st{margin-top:auto;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.st.ready{color:var(--ok)} .st.next{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.stat{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px}
+.stat small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.stat b{font-size:26px;letter-spacing:-.02em}
+main{padding-bottom:60px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><img src="../assets/mark.png" alt=""><b>beroprint</b><span class="tag">Admin</span></a>
+  <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn btn-ghost" id="logout" type="button">Keluar</button></div>
+</div></header>
+
+<main class="wrap">
+  <!-- Belum terhubung ke Supabase -->
+  <section id="vSetup" class="panel login" hidden>
+    <h1>Admin belum terhubung</h1>
+    <p class="muted">Area admin butuh layanan login dan basis data (Supabase) supaya modal, stok, dan keuntungan tidak bisa dibuka orang lain. Isi <code>supabaseUrl</code> dan <code>supabaseAnonKey</code> di <code>config.js</code>, lalu muat ulang halaman ini.</p>
+    <p class="muted">Sementara itu, aplikasi nota tetap bisa dipakai seperti biasa.</p>
+    <a class="btn btn-blue" href="../nota/">Buka Nota & Kalkulator</a>
+  </section>
+
+  <!-- Login -->
+  <section id="vLogin" class="panel login" hidden>
+    <h1>Masuk admin</h1>
+    <p class="muted">Khusus pemilik BeroPrint.</p>
+    <form id="fLogin">
+      <label class="field">Email<input id="email" type="email" autocomplete="username" required></label>
+      <label class="field">Password<input id="pass" type="password" autocomplete="current-password" required></label>
+      <div id="loginMsg" class="msg err" role="alert" hidden></div>
+      <button class="btn btn-primary" id="btnLogin" type="submit">Masuk</button>
+    </form>
+    <p class="private"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      Data modal, stok, dan keuntungan hanya dikirim server setelah login berhasil dan akun terdaftar sebagai admin.</p>
+  </section>
+
+  <!-- Bukan admin -->
+  <section id="vDenied" class="panel login" hidden>
+    <h1>Akun ini bukan admin</h1>
+    <p class="muted">Anda sudah masuk, tetapi akun ini belum terdaftar sebagai admin, jadi data pribadi tidak ditampilkan.</p>
+    <button class="btn btn-ghost" type="button" onclick="bpLogout()">Keluar</button>
+  </section>
+
+  <!-- Dasbor -->
+  <section id="vDash" hidden>
+    <h2 class="sec">Ringkasan</h2>
+    <div class="stats">
+      <div class="stat"><small>Produk tampil di katalog</small><b id="sPub">–</b></div>
+      <div class="stat"><small>Total produk</small><b id="sAll">–</b></div>
+      <div class="stat"><small>Stok terbatas / habis</small><b id="sLow">–</b></div>
+    </div>
+    <h2 class="sec">Menu</h2>
+    <div class="tiles">
+      <a class="tile" href="../nota/"><b>Nota & Kalkulator</b><span>Buat nota, DP, status bayar, cetak 4R/A4, kirim ke WA, dan hitung harga jual.</span><span class="st ready">Siap dipakai</span></a>
+      <div class="tile"><b>Produk & stok</b><span>Tambah produk, foto, harga jual, modal per unit, stok, dan input dari tangkapan layar pembelian.</span><span class="st next">Tahap 3</span></div>
+      <div class="tile"><b>Laporan perputaran</b><span>Produk yang lambat laku dan pilihan langkah yang tetap menjaga margin.</span><span class="st next">Tahap 5</span></div>
+      <div class="tile"><b>Draf konten</b><span>Draf postingan Facebook dan Shopee per produk. Tidak pernah terbit otomatis.</span><span class="st next">Tahap 6</span></div>
+      <a class="tile" href="../" target="_blank" rel="noopener"><b>Lihat katalog publik</b><span>Tampilan yang dilihat pelanggan: tanpa modal, stok, maupun keuntungan.</span><span class="st ready">Buka</span></a>
+    </div>
+  </section>
+</main>
+
+<script src="../config.js"></script>
+<script src="../vendor/supabase-2.120.1.js"></script>
+<script>
+(function(){
+  const C = window.BP_CONFIG || {};
+  const $ = s => document.querySelector(s);
+  const views = ['vSetup','vLogin','vDenied','vDash'];
+  const show = id => views.forEach(v => $('#'+v).hidden = v !== id);
+
+  if (!C.supabaseUrl || !C.supabaseAnonKey || !window.supabase){ show('vSetup'); return; }
+  const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  window.bpLogout = async () => { await sb.auth.signOut(); location.reload(); };
+  $('#logout').onclick = window.bpLogout;
+
+  async function route(session){
+    if (!session){ $('#who').hidden = true; show('vLogin'); return; }
+    $('#whoEmail').textContent = session.user.email || '';
+    $('#who').hidden = false;
+    const { data: isAdmin, error } = await sb.rpc('is_admin');
+    if (error || !isAdmin){ show('vDenied'); return; }
+    show('vDash');
+    loadStats();
+  }
+
+  async function loadStats(){
+    const all = await sb.from('products').select('id,published,availability');
+    if (all.error) return;
+    const rows = all.data || [];
+    $('#sAll').textContent = rows.length.toLocaleString('id-ID');
+    $('#sPub').textContent = rows.filter(r => r.published).length.toLocaleString('id-ID');
+    $('#sLow').textContent = rows.filter(r => r.availability === 'terbatas' || r.availability === 'habis').length.toLocaleString('id-ID');
+  }
+
+  $('#fLogin').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#btnLogin'); btn.disabled = true; btn.textContent = 'Memeriksa…'; $('#loginMsg').hidden = true;
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pass').value });
+    btn.disabled = false; btn.textContent = 'Masuk';
+    if (error){ $('#loginMsg').textContent = 'Email atau password belum cocok. Periksa lagi, lalu coba masuk.'; $('#loginMsg').hidden = false; return; }
+    $('#pass').value = '';
+    route(data.session);
+  };
+
+  sb.auth.getSession().then(({ data }) => route(data.session));
+})();
+</script>
+</body>
+</html>
