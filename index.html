@@ -5,82 +5,121 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BeroPrint · Katalog Produk</title>
 <meta name="description" content="Katalog produk BeroPrint: lihat harga dan ketersediaan, lalu tanya atau pesan lewat WhatsApp.">
-<meta name="theme-color" content="#1c73a4">
+<meta name="theme-color" content="#ecebe7">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/bp.css">
 <style>
-header.top{position:sticky;top:0;z-index:5;background:rgba(246,244,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
-.hero{padding:44px 0 26px}
-.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.04;letter-spacing:-.035em;margin:0 0 12px;max-width:16ch}
+.topbar{padding:4px 4px 0}
+.top-right{display:flex;align-items:center;gap:8px}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:14px}
+.hero .lead{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:30px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}
+.reg{width:18px;height:18px;flex:none}
+.hero h1{font-size:clamp(32px,4.6vw,54px);line-height:1.02;letter-spacing:-.04em;margin:12px 0 12px;max-width:15ch}
 .hero h1 em{font-style:normal;color:var(--orange)}
-.hero p{margin:0;font-size:17px;color:var(--mut);max-width:52ch}
-.cmyk{display:flex;gap:6px;margin-bottom:18px}
-.cmyk i{width:14px;height:14px;border-radius:50%}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0 22px}
-.search{flex:1 1 240px;max-width:360px;position:relative}
-.search input{width:100%;font:inherit;font-size:16px;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:999px;background:#fff}
-.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding-bottom:56px}
-.card{position:relative;background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.ph{aspect-ratio:4/3;background:#ecebe6;position:relative}
+.hero p{margin:0;font-size:16px;line-height:1.55;color:var(--mut);max-width:50ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.facts span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--line-2);border-radius:999px;padding:8px 14px}
+.facts svg{color:var(--blue)}
+.steps{border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:16px}
+.steps h2{margin:0;font-size:18px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
+.steps h2 span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--orange-ink);font-weight:800;font-size:13px;display:grid;place-items:center}
+.steps li b{display:block;font-size:15px}
+.steps li small{font-size:14px}
+.steps .btn{background:#fff;color:var(--ink);margin-top:auto}
+.steps .btn:hover{background:#fff4ef}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding:12px}
+.tools .search{flex:1 1 240px;max-width:380px}
+.tools .seg{flex-wrap:wrap;background:var(--line-2)}
+.tools h2{margin:0 0 0 10px;font-size:18px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border-radius:var(--r);padding:10px;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#efede8;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover}
-.ph .noimg{position:absolute;inset:0;display:grid;place-items:center;color:#b9b6ad}
-/* tanda potong khas percetakan */
-.ph::before,.ph::after{content:"";position:absolute;width:16px;height:16px;border-color:rgba(255,255,255,.9);border-style:solid;z-index:1;pointer-events:none}
-.ph::before{top:10px;left:10px;border-width:2px 0 0 2px}
-.ph::after{bottom:10px;right:10px;border-width:0 2px 2px 0}
-.badge{position:absolute;top:12px;right:12px;z-index:2;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.badge::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
-.b-tersedia{color:var(--ok)} .b-terbatas{color:var(--warn)} .b-habis{color:var(--off)} .b-pesan{color:var(--blue)}
-.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.cat{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
-.card h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em}
-.desc{margin:0;color:var(--mut);font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.price{margin-top:auto;padding-top:6px;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.price small{font-size:13px;font-weight:600;color:var(--mut)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts .btn{flex:1;min-height:42px;font-size:14px;padding:0 12px}
-.card.is-habis .ph img{filter:grayscale(.8);opacity:.75}
-.state{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 28px;text-align:center;max-width:560px;margin:10px auto 64px}
+.ph .noimg{position:absolute;inset:0;display:grid;place-items:center;color:#b5b1a7;
+  background:radial-gradient(rgba(22,24,29,.07) 1.3px,transparent 1.6px) 0 0/11px 11px}
+.ph .chip-st{position:absolute;top:10px;left:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.body{padding:14px 8px 6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cat{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.card h3{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.015em}
+.desc{margin:0;color:var(--mut);font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.buy{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.price{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.price small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0}
+.acts{display:flex;gap:6px}
+.acts .btn{min-height:42px;font-size:14px;padding:0 16px}
+.card.is-habis .ph img{filter:grayscale(.85);opacity:.7}
+.state{grid-column:1/-1;background:var(--panel);border-radius:var(--r);padding:40px 28px;text-align:center}
 .state h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}
-.state p{margin:0 0 18px;color:var(--mut)}
-.demo{background:#fff4d6;border:1px solid #f1d58a;color:#6b4e00;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
-.skel{height:360px;border-radius:var(--r);background:linear-gradient(90deg,#ecebe6,#f4f3ef,#ecebe6);background-size:200% 100%;animation:sh 1.2s infinite}
+.state p{margin:0 auto 18px;color:var(--mut);max-width:46ch}
+.demo{background:#fff4d6;color:#6b4e00;border-radius:16px;padding:12px 16px;font-size:14px;margin-top:14px}
+.skel{height:340px;border-radius:var(--r);background:linear-gradient(90deg,#fff,#f3f2ef,#fff);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
-footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--mut)}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-@media (max-width:520px){.hero{padding:28px 0 18px}.grid{grid-template-columns:1fr 1fr;gap:12px}.body{padding:12px}.card h3{font-size:15px}.desc{display:none}.price{font-size:16px}.acts{flex-direction:column}.badge{font-size:11px;top:8px;right:8px}}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:22px 14px 8px;font-size:13px;color:var(--mut)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.top-nav{display:none}}
+@media (max-width:560px){
+  .hero .lead{padding:22px}.steps{padding:20px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:8px;border-radius:20px}.ph{border-radius:14px}
+  .body{padding:10px 4px 4px}.card h3{font-size:15px}.desc{display:none}.price{font-size:17px}
+  .buy{flex-direction:column;align-items:stretch}.acts{flex-direction:column}.acts .btn{width:100%}
+  .ph .chip-st{font-size:11px;top:8px;left:8px;padding:4px 8px}
+  .wa-label{display:none}.tools h2{display:none}
+  .steps li small{display:none}.steps li{align-items:center;padding:10px 12px}.steps ol{gap:8px}
+  .tools .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.tools .seg::-webkit-scrollbar{display:none}
+}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="./"><img src="assets/mark.png" alt=""><b>beroprint</b></a>
-  <a class="btn btn-primary" id="waTop" href="#" target="_blank" rel="noopener">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
-    <span>Chat WhatsApp</span></a>
-</div></header>
+<div class="wrap"><div class="sheet">
+<header class="topbar">
+  <a class="pill-box brandbox brand" href="./" aria-label="BeroPrint, beranda katalog"><img src="assets/mark.png" alt=""><b>beroprint</b></a>
+  <nav class="pill-box seg top-nav" aria-label="Navigasi"><a href="#produk" aria-current="page">Katalog</a><a href="#cara">Cara pesan</a></nav>
+  <div class="top-right">
+    <a class="btn btn-ink" id="waTop" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
+      <span class="wa-label">Chat WhatsApp</span></a>
+  </div>
+</header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <div class="cmyk" aria-hidden="true"><i style="background:#00a0e3"></i><i style="background:#e6007e"></i><i style="background:#ffd400"></i><i style="background:#14171f"></i></div>
-    <h1>Cetak rapi, harga jelas, <em>siap pesan</em>.</h1>
-    <p id="tagline">Lihat produk dan harganya, lalu tanya atau pesan langsung lewat WhatsApp. Belum ada pembayaran online, semua dikonfirmasi dulu oleh admin.</p>
+    <div class="panel lead">
+      <div>
+        <span class="kicker"><svg class="reg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v20M2 12h20"/></svg>Katalog BeroPrint</span>
+        <h1>Cetak rapi, harga jelas, <em>siap pesan</em>.</h1>
+        <p id="tagline">Lihat produk dan harganya, lalu tanya atau pesan langsung lewat WhatsApp. Belum ada pembayaran online, semua dikonfirmasi dulu oleh admin.</p>
+      </div>
+      <div class="facts">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Harga per unit tertera</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Dikonfirmasi admin sebelum dicetak</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Tanpa pembayaran online</span>
+      </div>
+    </div>
+    <aside class="steps accent" id="cara" aria-labelledby="caraT">
+      <h2 id="caraT">Cara pesan <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span></h2>
+      <ol>
+        <li><span><b>Pilih produk</b><small>Cek harga dan ketersediaannya di katalog.</small></span></li>
+        <li><span><b>Chat admin</b><small>Tekan "Pesan via WA", pesan sudah terisi nama produk.</small></span></li>
+        <li><span><b>Konfirmasi</b><small>Admin memastikan ukuran, jumlah, dan total sebelum dicetak.</small></span></li>
+      </ol>
+      <a class="btn" id="waSteps" href="#" target="_blank" rel="noopener">Mulai chat</a>
+    </aside>
   </section>
 
   <div id="demoNote" class="demo" hidden>Mode contoh: produk di bawah hanya ilustrasi tampilan, bukan produk dan harga asli.</div>
 
-  <div class="tools" id="tools" hidden>
+  <div class="panel tools" id="tools" hidden>
+    <h2 id="produk">Produk</h2>
+    <div class="pill-box seg" id="chips" role="group" aria-label="Kategori"></div>
     <label class="search"><span class="sr">Cari produk</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Cari produk…" autocomplete="off"></label>
-    <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
   </div>
 
   <div id="list" class="grid" aria-live="polite">
@@ -88,7 +127,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 </main>
 
-<footer><div class="wrap"><span>© <span id="yr"></span> BeroPrint</span><span>Harga dapat berubah. Konfirmasi ke admin sebelum memesan.</span></div></footer>
+<footer><span>© <span id="yr"></span> BeroPrint</span><span>Harga dapat berubah. Konfirmasi ke admin sebelum memesan.</span></footer>
+</div></div>
 
 <script src="config.js"></script>
 <script src="vendor/supabase-2.120.1.js"></script>
@@ -103,7 +143,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   const AV = {tersedia:'Tersedia', terbatas:'Stok terbatas', habis:'Habis', pesan:'Bisa dipesan'};
 
   $('#yr').textContent = new Date().getFullYear();
-  $('#waTop').href = wa('Halo ' + (C.shopName||'BeroPrint') + ', saya mau tanya produk.');
+  $('#waTop').href = $('#waSteps').href = wa('Halo ' + (C.shopName||'BeroPrint') + ', saya mau tanya produk.');
 
   let all = [], cat = '';
 
@@ -112,7 +152,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     const rows = all.filter(p => (!cat || p.category === cat) &&
       (!q || (p.name + ' ' + (p.description||'') + ' ' + (p.category||'')).toLowerCase().includes(q)));
     if (!rows.length){
-      $('#list').innerHTML = '<div class="state" style="grid-column:1/-1"><h2>Produk tidak ditemukan</h2><p>Coba kata lain, atau tanyakan langsung ke admin.</p><a class="btn btn-primary" target="_blank" rel="noopener" href="'+wa('Halo, saya cari produk: ' + q)+'">Tanya admin</a></div>';
+      $('#list').innerHTML = '<div class="state"><h2>Produk tidak ditemukan</h2><p>Coba kata lain, atau tanyakan langsung ke admin.</p><a class="btn btn-primary" target="_blank" rel="noopener" href="'+wa('Halo, saya cari produk: ' + q)+'">Tanya admin</a></div>';
       return;
     }
     $('#list').innerHTML = rows.map(p => {
@@ -125,13 +165,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       return '<article class="card'+(av==='habis'?' is-habis':'')+'">'
         + '<div class="ph">' + (img ? '<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p.name)+'">'
             : '<div class="noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 7"/></svg></div>')
-        + '<span class="badge b-'+av+'">'+AV[av]+'</span></div>'
+        + '<span class="chip-st dot st-'+av+'">'+AV[av]+'</span></div>'
         + '<div class="body">' + (p.category ? '<span class="cat">'+esc(p.category)+'</span>' : '')
         + '<h3>'+esc(p.name)+'</h3>' + (p.description ? '<p class="desc">'+esc(p.description)+'</p>' : '')
-        + '<div class="price">'+rp(p.price)+' <small>/ '+esc(p.unit||'pcs')+'</small></div>'
-        + '<div class="acts"><a class="btn '+(av==='habis'?'btn-ghost':'btn-primary')+'" target="_blank" rel="noopener" href="'+wa(msg)+'">'+(av==='habis'?'Tanya stok':'Pesan via WA')+'</a>'
-        + (shop ? '<a class="btn btn-ghost" target="_blank" rel="noopener" href="'+esc(shop)+'">Shopee</a>' : '')
-        + '</div></div></article>';
+        + '<div class="buy"><div class="price">'+rp(p.price)+'<small>per '+esc(p.unit||'pcs')+'</small></div>'
+        + '<div class="acts">' + (shop ? '<a class="btn btn-soft" target="_blank" rel="noopener" href="'+esc(shop)+'">Shopee</a>' : '')
+        + '<a class="btn '+(av==='habis'?'btn-ghost':'btn-primary')+'" target="_blank" rel="noopener" href="'+wa(msg)+'">'+(av==='habis'?'Tanya stok':'Pesan via WA')+'</a>'
+        + '</div></div></div></article>';
     }).join('');
   }
 
@@ -139,16 +179,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     all = rows;
     if (!rows.length){ return empty('Katalog sedang disiapkan', 'Produk akan segera tampil di sini. Sementara itu, silakan tanya langsung ke admin.'); }
     const cats = [...new Set(rows.map(p => p.category).filter(Boolean))];
-    $('#chips').innerHTML = ['', ...cats].map(c => '<button class="chip" type="button" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+(c?esc(c):'Semua')+'</button>').join('');
-    $('#chips').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; cat = b.dataset.c;
-      $('#chips').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x===b))); render(); };
+    $('#chips').innerHTML = ['', ...cats].map(c => '<button type="button" aria-pressed="'+(c===cat)+'" data-c="'+esc(c)+'">'+(c?esc(c):'Semua')+'</button>').join('');
+    $('#chips').onclick = e => { const b = e.target.closest('button'); if(!b) return; cat = b.dataset.c;
+      $('#chips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x===b))); render(); };
     $('#q').oninput = render;
     $('#tools').hidden = false;
     render();
   }
 
   function empty(title, text){
-    $('#list').innerHTML = '<div class="state" style="grid-column:1/-1"><h2>'+esc(title)+'</h2><p>'+esc(text)+'</p><a class="btn btn-primary" target="_blank" rel="noopener" href="'+wa('Halo BeroPrint, saya mau tanya produk.')+'">Chat WhatsApp</a></div>';
+    $('#list').innerHTML = '<div class="state"><h2>'+esc(title)+'</h2><p>'+esc(text)+'</p><a class="btn btn-primary" target="_blank" rel="noopener" href="'+wa('Halo BeroPrint, saya mau tanya produk.')+'">Chat WhatsApp</a></div>';
   }
 
   const DEMO = [
