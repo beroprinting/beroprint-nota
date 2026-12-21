@@ -160,12 +160,35 @@ textarea{min-height:64px;resize:vertical}
 .bc{display:flex;overflow:hidden}.bc i{display:block;height:100%;background:#1c73a4;flex:none}
 .ft{margin-top:12px;padding-top:12px;border-top:1px solid #e6e7ec;display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:#6b6f7c}
 .ft b{color:#16161d}
+/* Tampilan "Lembar Cetak" (21 Des 2026): hanya bingkai aplikasi, isi nota tidak diubah */
+:root{--bg:light-dark(#ecebe7,#121318);--line:light-dark(#e6e4df,#2f323c)}
+.bpbar{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bpbar a{text-decoration:none;color:inherit}
+.bpbrand{display:inline-flex;align-items:center;gap:9px;background:var(--panel);border-radius:99px;padding:6px 16px 6px 7px}
+.bpbrand img{width:30px;height:30px}.bpbrand b{font-size:19px;font-weight:800;letter-spacing:-.035em;color:var(--cy)}
+.bpnav{display:flex;gap:4px;background:var(--panel);border-radius:99px;padding:5px}
+.bpnav a{min-height:38px;padding:0 16px;border-radius:99px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:var(--mut)}
+.bpnav a:hover{color:var(--ink)}
+body>.cmyk{display:none}
+.top h1{color:var(--ink);letter-spacing:-.035em}
+.ver{border-radius:99px;padding:3px 10px}
+.btn{border-radius:99px;padding:0 18px}
+.btn:not(.pri):not(.wa){border-color:transparent;background:var(--panel)}
+.card{border:0;border-radius:22px;padding:18px}
+.tabs button{border:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.seg{border-radius:99px;padding:4px;background:light-dark(#efede9,#14151b);border:0;gap:4px}
+.seg button{border-radius:99px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+input,select,textarea{border-radius:12px}
+.x{border-radius:12px}
 </style>
 </head>
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
+<div class="bpbar"><a class="bpbrand" href="../" aria-label="BeroPrint, katalog"><img src="../assets/mark.png" alt=""><b>beroprint</b></a><nav class="bpnav" aria-label="Pindah halaman"><a href="../admin/">Admin</a><a href="../" target="_blank" rel="noopener">Katalog</a></nav></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 16 Des 2026 (6) · DP otomatis, semua bisa diatur</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 21 Des 2026 (7) · tampilan baru, QR info barcodebbm.com di nota</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
