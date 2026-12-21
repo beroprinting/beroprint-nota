@@ -8,6 +8,8 @@ Web BeroPrint dengan tiga bagian:
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
 | `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 16 Des 2026 (6)), bisa dipasang di HP dan jalan tanpa internet. |
 
+Alamat situs: https://beroprinting.github.io/beroprint-nota/
+
 Pratinjau katalog dengan produk contoh: buka `/?demo=1`.
 
 ## Keamanan data
@@ -36,7 +38,7 @@ Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu
 
 ## Pasang Nota di HP
 
-1. Buka `https://buatbarcode.github.io/beroprint-nota/nota/` lewat Chrome.
+1. Buka `https://beroprinting.github.io/beroprint-nota/nota/` lewat Chrome.
 2. Menu titik tiga → **Tambahkan ke layar utama** (atau **Instal aplikasi**).
 
 Jika sebelumnya Anda memasang aplikasi dari alamat utama, hapus ikon lama lalu pasang lagi dari alamat `/nota/` di atas.
