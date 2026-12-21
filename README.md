@@ -6,7 +6,7 @@ Web BeroPrint dengan tiga bagian:
 |---|---|---|
 | `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, ketersediaan, tombol pesan via WhatsApp/Shopee. |
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
-| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 16 Des 2026 (6)), bisa dipasang di HP dan jalan tanpa internet. |
+| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (8)), bisa dipasang di HP dan jalan tanpa internet. |
 
 Alamat situs: https://beroprinting.github.io/beroprint-nota/
 
@@ -35,6 +35,22 @@ Mendaftarkan admin (sekali saja):
 Bila skema diubah, jalankan ulang `supabase/schema.sql` di SQL Editor (aman dijalankan berulang).
 
 Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu, dan bisa diaktifkan lagi dari dasbor Supabase.
+
+## Produk & stok (admin)
+
+Menu di `/admin/`: **Ringkasan**, **Produk & stok**, **Riwayat stok**, **Impor data**. Butuh migrasi
+[`supabase/002-produk-stok.sql`](supabase/002-produk-stok.sql) (jalankan sekali di SQL Editor setelah `schema.sql`).
+
+- Modal, biaya tambahan, pemasok, SKU, stok, dan riwayat hanya bisa dibaca akun admin.
+- Stok hanya berubah lewat riwayat (stok masuk, rusak, koreksi, dipesan, nota). Riwayat tidak bisa diubah atau dihapus.
+- Modal kosong berarti "belum diisi" dan tidak dihitung di metrik.
+- Nota: bila perangkat sedang masuk sebagai admin, halaman nota menampilkan kartu **Stok** untuk menautkan barang ke produk
+  dan tombol **Catat ke stok**. Setiap nota punya kunci unik, jadi stok hanya berkurang sekali walau tombol ditekan berulang.
+  Tanpa login, nota bekerja seperti biasa.
+
+Rumus: nilai persediaan = Σ stok fisik × (modal + biaya tambahan); nilai jual potensial = Σ stok fisik × harga jual;
+estimasi laba kotor = selisih keduanya (perkiraan). Laba kotor tercatat = dari nota yang sudah dicatat ke stok:
+qty × harga nota − porsi diskon − qty × modal saat dicatat.
 
 ## Pasang Nota di HP
 
