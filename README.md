@@ -20,17 +20,19 @@ Pratinjau katalog dengan produk contoh: buka `/?demo=1`.
   Jangan pernah menaruh *service_role key* atau password di repo.
 - Data nota (pengaturan usaha, nomor nota, kalkulator) tetap tersimpan di browser perangkat masing-masing.
 
-## Menghubungkan Supabase (sekali saja)
+## Supabase
 
-1. Buat akun dan proyek baru di supabase.com (paket gratis). Pilih region Singapore.
-2. Buka **SQL Editor**, tempel isi `supabase/schema.sql`, lalu **Run**.
-3. Buka **Authentication → Sign In / Providers**, matikan **Allow new users to sign up**.
-4. Buka **Authentication → Users → Add user**, buat akun email + password Anda.
-5. Di SQL Editor jalankan (ganti emailnya):
+Proyek: **beroprint-web** (organisasi *beroprint*, paket gratis, region Singapura), akun beroprinting@gmail.com.
+Skema `supabase/schema.sql` sudah dijalankan dan pendaftaran pengguna umum sudah dimatikan.
+
+Mendaftarkan admin (sekali saja):
+1. Supabase → **Authentication → Users → Add user → Create new user**, isi email dan password Anda sendiri.
+2. **SQL Editor**, jalankan (ganti emailnya):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL_ANDA';`
-6. Buka **Project Settings → API**, salin **Project URL** dan **anon / publishable key** ke `config.js`.
 
-Catatan paket gratis: proyek Supabase dijeda bila tidak ada aktivitas sekitar satu minggu, dan bisa diaktifkan lagi dari dasbor Supabase.
+Bila skema diubah, jalankan ulang `supabase/schema.sql` di SQL Editor (aman dijalankan berulang).
+
+Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu, dan bisa diaktifkan lagi dari dasbor Supabase.
 
 ## Pasang Nota di HP
 

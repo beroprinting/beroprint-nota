@@ -133,6 +133,17 @@ create trigger trg_sync_availability
   after insert or update on public.product_private
   for each row execute function public.sync_availability();
 
+-- ---------- Hak akses API (RLS di atas tetap menyaring baris) ----------
+-- Diperlukan bila opsi "Grant API access to new tables automatically" mati.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant select, insert, update, delete on public.products, public.product_private, public.stock_movements to authenticated;
+grant select on public.admins to authenticated;
+grant usage, select on sequence public.stock_movements_id_seq to authenticated;
+revoke all on public.product_private, public.stock_movements, public.admins from anon;
+revoke insert, update, delete on public.products from anon;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- ---------- Foto produk ----------
 insert into storage.buckets (id, name, public)
 values ('product-photos', 'product-photos', true)

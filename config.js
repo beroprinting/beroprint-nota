@@ -4,8 +4,8 @@
 // supabase/schema.sql, bukan oleh kerahasiaan kunci ini.
 // JANGAN PERNAH menaruh "service_role key" atau password di file ini.
 window.BP_CONFIG = {
-  supabaseUrl: '',          // contoh: 'https://abcdxyz.supabase.co'
-  supabaseAnonKey: '',      // Project Settings > API > anon / publishable key
+  supabaseUrl: 'https://tjqxsjfjrbbqjqqdwiqw.supabase.co',
+  supabaseAnonKey: 'sb_publishable_1WtNcB-LQawaR1daxtlL_A_WgaHJwxG', // publishable key (aman untuk browser)
   shopName: 'BeroPrint',
   waNumber: '6285156675858', // nomor WA untuk tombol tanya/pesan (format 62…)
   tagline: 'Percetakan & kebutuhan usaha Anda'
