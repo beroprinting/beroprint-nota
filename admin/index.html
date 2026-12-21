@@ -65,9 +65,30 @@ main{padding-bottom:60px}
       <label class="field">Password<input id="pass" type="password" autocomplete="current-password" required></label>
       <div id="loginMsg" class="msg err" role="alert" hidden></div>
       <button class="btn btn-primary" id="btnLogin" type="submit">Masuk</button>
+      <button class="btn btn-ghost" id="btnForgot" type="button">Lupa password?</button>
+      <div id="forgotMsg" class="msg info" role="status" hidden></div>
     </form>
     <p class="private"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       Data modal, stok, dan keuntungan hanya dikirim server setelah login berhasil dan akun terdaftar sebagai admin.</p>
+  </section>
+
+  <!-- Atur password baru (dari link email) -->
+  <section id="vReset" class="panel login" hidden>
+    <h1>Atur password baru</h1>
+    <p class="muted">Buat password baru untuk akun admin ini. Minimal 8 karakter.</p>
+    <form id="fReset">
+      <label class="field">Password baru<input id="np1" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="field">Ulangi password baru<input id="np2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div id="resetMsg" class="msg err" role="alert" hidden></div>
+      <button class="btn btn-primary" id="btnReset" type="submit">Simpan password baru</button>
+    </form>
+  </section>
+
+  <!-- Link reset kedaluwarsa / tidak valid -->
+  <section id="vLinkErr" class="panel login" hidden>
+    <h1>Link sudah tidak berlaku</h1>
+    <p class="muted" id="linkErrText">Link pengaturan password sudah kedaluwarsa atau sudah pernah dipakai. Minta link baru dari halaman masuk.</p>
+    <a class="btn btn-primary" href="./">Kembali ke halaman masuk</a>
   </section>
 
   <!-- Bukan admin -->
@@ -102,15 +123,58 @@ main{padding-bottom:60px}
 (function(){
   const C = window.BP_CONFIG || {};
   const $ = s => document.querySelector(s);
-  const views = ['vSetup','vLogin','vDenied','vDash'];
+  const views = ['vSetup','vLogin','vReset','vLinkErr','vDenied','vDash'];
   const show = id => views.forEach(v => $('#'+v).hidden = v !== id);
 
   if (!C.supabaseUrl || !C.supabaseAnonKey || !window.supabase){ show('vSetup'); return; }
+
+  // Baca petunjuk dari link email sebelum klien Supabase membersihkan alamatnya.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  let recovering = hash.get('type') === 'recovery' || query.get('type') === 'recovery';
+  const linkError = hash.get('error_description') || query.get('error_description');
+
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  const ADMIN_URL = location.origin + location.pathname;
+
+  sb.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY'){ recovering = true; $('#who').hidden = true; show('vReset'); }
+  });
+
+  $('#btnForgot').onclick = async () => {
+    const email = $('#email').value.trim();
+    const m = $('#forgotMsg');
+    if (!email){ m.textContent = 'Isi email admin dulu, lalu klik "Lupa password?" lagi.'; m.hidden = false; $('#email').focus(); return; }
+    $('#btnForgot').disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: ADMIN_URL });
+    $('#btnForgot').disabled = false;
+    m.textContent = error
+      ? 'Link belum bisa dikirim. Tunggu sekitar satu menit, lalu coba lagi.'
+      : 'Bila email ini terdaftar, link untuk membuat password baru sudah dikirim. Buka email itu di perangkat ini dan klik link-nya.';
+    m.hidden = false;
+  };
+
+  $('#fReset').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#np1').value, b = $('#np2').value, m = $('#resetMsg');
+    m.hidden = true;
+    if (a.length < 8){ m.textContent = 'Password minimal 8 karakter.'; m.hidden = false; return; }
+    if (a !== b){ m.textContent = 'Kedua password belum sama. Ketik ulang.'; m.hidden = false; return; }
+    const btn = $('#btnReset'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+    const { error } = await sb.auth.updateUser({ password: a });
+    btn.disabled = false; btn.textContent = 'Simpan password baru';
+    if (error){ m.textContent = 'Password belum tersimpan: link mungkin sudah kedaluwarsa. Minta link baru dari halaman masuk.'; m.hidden = false; return; }
+    $('#np1').value = $('#np2').value = '';
+    recovering = false;
+    history.replaceState(null, '', ADMIN_URL);
+    const { data } = await sb.auth.getSession();
+    route(data.session);
+  };
   window.bpLogout = async () => { await sb.auth.signOut(); location.reload(); };
   $('#logout').onclick = window.bpLogout;
 
   async function route(session){
+    if (recovering && session){ $('#who').hidden = true; show('vReset'); return; }
     if (!session){ $('#who').hidden = true; show('vLogin'); return; }
     $('#whoEmail').textContent = session.user.email || '';
     $('#who').hidden = false;
@@ -139,7 +203,11 @@ main{padding-bottom:60px}
     route(data.session);
   };
 
-  sb.auth.getSession().then(({ data }) => route(data.session));
+  sb.auth.getSession().then(({ data }) => {
+    if (linkError && !data.session){ $('#linkErrText').textContent = 'Link pengaturan password sudah kedaluwarsa atau sudah pernah dipakai. Minta link baru dengan tombol "Lupa password?" di halaman masuk.'; show('vLinkErr'); history.replaceState(null, '', ADMIN_URL); return; }
+    if (recovering && data.session){ show('vReset'); return; }
+    route(data.session);
+  });
 })();
 </script>
 </body>
