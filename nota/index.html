@@ -188,7 +188,7 @@ input,select,textarea{border-radius:12px}
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <div class="bpbar"><a class="bpbrand" href="../" aria-label="BeroPrint, katalog"><img src="../assets/mark.png" alt=""><b>beroprint</b></a><nav class="bpnav" aria-label="Pindah halaman"><a href="../admin/">Admin</a><a href="../" target="_blank" rel="noopener">Katalog</a></nav></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 21 Des 2026 (7) · tampilan baru, QR info barcodebbm.com di nota</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (8) · catat ke stok (admin), QR info barcodebbm.com di nota</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -3192,6 +3192,7 @@ function waText(c){let t='*NOTA '+S.name+'*\nNo: '+O.no+'\nTanggal: '+fmtDate(O.
  O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+num(i[1])+' x '+rp(num(i[2]))+' = '+rp(num(i[1])*num(i[2]))+'\n'});
  if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+(c.dp?rp(c.dp):'-')+'\n'+(c.pel?'Pelunasan: '+rp(c.pel)+'\n':'')+(c.kb?'Kembalian: '+rp(c.kb)+'\n':'')+(c.lun?'Status: *LUNAS* ✅':'*Belum bayar: '+rp(c.bb)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
 function saveO(){ls.set('bp_order',O)}function saveS(){ls.set('bp_set',S)}
+window.BPNota={o:()=>O,save:()=>saveO()};
 function fmtN(v){const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLocaleString('id-ID'):''}
 const val=el=>el.classList.contains('money')?el.value.replace(/\D/g,''):el.value;
 const setV=(el,v)=>{el.value=el.classList.contains('money')?fmtN(v):(v??'')};
@@ -3300,6 +3301,9 @@ kfill();cshow();if(location.hash==='#kalkulator')tab(true);
 prev();itemsUI();render();document.fonts&&document.fonts.ready.then(fit);
 }
 </script>
+<script src="../config.js"></script>
+<script src="../vendor/supabase-2.120.1.js"></script>
+<script src="stok-nota.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}</script>
 </body>
 </html>
