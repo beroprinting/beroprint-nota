@@ -1,7 +1,10 @@
-/* BeroPrint Nota: riwayat nota di perangkat ini (IndexedDB)
+/* BeroPrint Nota: riwayat nota (IndexedDB) + sinkron ke akun admin
    Setiap nota tersimpan otomatis saat diisi, jadi "Nota baru" tidak lagi
    menghapus nota sebelumnya. Bekerja tanpa internet dan tanpa login.
-   Data TIDAK dikirim ke server; cadangkan lewat "Unduh cadangan". */
+   Bila admin sedang masuk, riwayat, pengaturan usaha, dan kalkulator disamakan
+   dengan database, jadi isinya sama di HP dan laptop. Tanpa login data tetap
+   hanya di perangkat ini.
+   Baris: {rid, upd, o, rev, sync, luar, del}. Belum terkirim bila upd <> sync. */
 (function(){
   'use strict';
   const N = window.BPNota;
@@ -36,13 +39,17 @@
   const all = () => tx('readonly', s => s.getAll());
   const get = id => tx('readonly', s => s.get(id));
 
+  // Perbandingan isi tanpa bergantung urutan kolom (jsonb di server mengubah urutannya)
+  const rapi = v => Array.isArray(v) ? v.map(rapi) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((a, k) => { if (v[k] !== undefined) a[k] = rapi(v[k]); return a; }, {}) : v;
+  const teks = v => JSON.stringify(rapi(v)), sama = (a, b) => teks(a) === teks(b);
   const filled = o => !!(o && !o.contoh && (String(o.cust || '').trim() || (o.items || []).some(i => String(i[0] || '').trim() || num(i[2]))));
   // Simpan salinan nota. true = aman (tersimpan atau memang kosong), false = gagal.
   async function keep(o){
     if (!filled(o)) return true;
     if (!o.rid) o.rid = uuid();
     const copy = clone(o);
-    try { await tx('readwrite', s => s.put({rid: copy.rid, upd: new Date().toISOString(), o: copy})); return true; }
+    // Isi yang sama tidak ditulis ulang, supaya tidak dianggap perubahan baru
+    try { await tx('readwrite', s => { s.get(copy.rid).onsuccess = e => { const l = e.target.result; if (l && !l.del && sama(l.o, copy)) return; s.put(Object.assign({}, l, {rid: copy.rid, upd: new Date().toISOString(), o: copy, del: false})); }; }); antre(); return true; }
     catch (e){ return false; }
   }
   let timer, warned = false;
@@ -85,7 +92,7 @@
     + '<div class="rb"><label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Cari nota</span><input type="search" id="riwQ" placeholder="Cari nama, nomor nota, atau barang" autocomplete="off"></label>'
     + '<div id="riwM" class="rm" role="status" hidden></div><ul id="riwL"></ul>'
     + '<div class="rf"><button class="btn" type="button" id="riwDl">Unduh cadangan</button><label class="btn up">Pulihkan dari cadangan<input type="file" id="riwUp" accept="application/json,.json"></label></div>'
-    + '<p style="margin:0">Riwayat tersimpan hanya di browser perangkat ini. Unduh cadangan secara berkala, karena riwayat ikut hilang bila data browser dihapus.</p></div></dialog>');
+    + '<p style="margin:0">Saat masuk sebagai admin, riwayat ini tersimpan di akun dan sama di semua perangkat. Tanpa login, riwayat hanya ada di browser ini.</p></div></dialog>');
   const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.id = 'bRiw'; btn.textContent = 'Riwayat';
   $('bNew').after(btn);
   const D = $('dRiw');
@@ -95,7 +102,7 @@
   function list(){
     const q = $('riwQ').value.trim().toLowerCase(), cur = N.o().rid;
     const hit = rows.filter(r => !q || [r.o.no, r.o.cust, r.o.custWa].concat((r.o.items || []).map(i => i[0])).join(' ').toLowerCase().includes(q));
-    $('riwS').textContent = rows.length ? rows.length + ' nota tersimpan di perangkat ini.' : 'Nota yang Anda isi tersimpan otomatis di sini.';
+    $('riwS').textContent = rows.length ? rows.length + (sb ? ' nota. ' + ket() : ' nota tersimpan di perangkat ini. Masuk sebagai admin supaya tersinkron.') : 'Nota yang Anda isi tersimpan otomatis di sini.';
     $('riwL').innerHTML = hit.length ? hit.slice(0, shown).map(r => {
       const o = r.o, s = sum(o), its = (o.items || []).filter(i => i[0]).map(i => i[0]);
       return '<li class="' + (r.rid === cur ? 'now' : '') + '" data-r="' + esc(r.rid) + '"><div><b>' + esc(o.cust || 'Tanpa nama') + '</b><small>' + esc(o.no) + ' · ' + esc(tgl(o.tgl)) + (r.rid === cur ? ' · sedang dibuka' : '') + '</small><small>' + esc(its.slice(0, 2).join(', ')) + (its.length > 2 ? ' +' + (its.length - 2) + ' lagi' : '') + '</small></div>'
@@ -105,7 +112,7 @@
       : '<li class="no">' + (rows.length ? 'Tidak ada nota yang cocok.' : 'Belum ada nota. Isi nota, lalu nota itu muncul di sini.') + '</li>';
   }
   async function reload(){
-    try { rows = (await all()).sort((a, b) => String(b.o.tgl || '').localeCompare(String(a.o.tgl || '')) || b.upd.localeCompare(a.upd)); }
+    try { rows = (await all()).filter(r => !r.del).sort((a, b) => String(b.o.tgl || '').localeCompare(String(a.o.tgl || '')) || b.upd.localeCompare(a.upd)); }
     catch (e){ rows = []; say('Riwayat belum bisa dibuka di browser ini. Mode penyamaran biasanya tidak menyimpan riwayat.', true); }
     list();
   }
@@ -119,8 +126,9 @@
     const rid = b.closest('li').dataset.r;
     if (b.dataset.a === 'hapus'){
       const r = rows.find(x => x.rid === rid); if (!r) return;
-      if (!confirm('Hapus nota ' + r.o.no + (r.o.cust ? ' a.n. ' + r.o.cust : '') + ' dari riwayat? Tidak bisa dikembalikan kecuali ada cadangan.' + (r.o.stok && r.o.stok.at ? '\n\nCatatan stoknya di admin tidak ikut dibatalkan.' : ''))) return;
-      try { await tx('readwrite', s => s.delete(rid)); } catch (_){ say('Nota belum terhapus. Coba lagi.', true); return; }
+      if (!confirm('Hapus nota ' + r.o.no + (r.o.cust ? ' a.n. ' + r.o.cust : '') + ' dari riwayat? Nota ini hilang dari semua perangkat Anda.' + (r.o.stok && r.o.stok.at ? '\n\nCatatan stoknya di admin tidak ikut dibatalkan.' : ''))) return;
+      // Yang sudah pernah terkirim ditandai dulu, supaya terhapus juga di perangkat lain
+      try { await tx('readwrite', s => r.rev ? s.put(Object.assign({}, r, {del: true, upd: new Date().toISOString()})) : s.delete(rid)); antre(); } catch (_){ say('Nota belum terhapus. Coba lagi.', true); return; }
       if (N.o().rid === rid) N.blank(); // nota yang terbuka ikut dikosongkan supaya tidak tersimpan lagi
       await reload(); say('Nota ' + r.o.no + ' dihapus.'); return;
     }
@@ -135,7 +143,7 @@
   /* ---------- Cadangan ---------- */
   $('riwDl').onclick = async () => {
     await flush();
-    let data; try { data = await all(); } catch (e){ say('Cadangan belum bisa dibuat di browser ini.', true); return; }
+    let data; try { data = (await all()).filter(r => !r.del).map(r => ({rid: r.rid, upd: r.upd, o: r.o})); } catch (e){ say('Cadangan belum bisa dibuat di browser ini.', true); return; }
     const f = {app: 'beroprint-nota', versi: 1, dibuat: new Date().toISOString(), pengaturan: N.settings(), penghitung: N.counter(), nota: data};
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], {type: 'application/json'}));
     const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -151,9 +159,9 @@
     const good = j.nota.filter(okNota), bad = j.nota.length - good.length;
     try {
       await flush();
-      const have = {}; (await all()).forEach(r => have[r.rid] = r.upd);
+      const have = {}; (await all()).forEach(r => { if (!r.del) have[r.rid] = r.upd; });
       const add = good.filter(r => !have[r.rid] || r.upd > have[r.rid]);
-      await tx('readwrite', s => { add.forEach(r => s.put({rid: r.rid, upd: r.upd, o: r.o})); });
+      await tx('readwrite', s => { add.forEach(r => { s.get(r.rid).onsuccess = e => s.put(Object.assign({}, e.target.result, {rid: r.rid, upd: r.upd, o: r.o, del: false})); }); }); antre();
       N.counter(Math.max(N.counter(), Number(j.penghitung) || 0));
       const c = add.find(r => r.rid === N.o().rid); if (c) N.open(clone(c.o));
       await reload();
@@ -162,7 +170,93 @@
     if (j.pengaturan && typeof j.pengaturan === 'object' && confirm('Pulihkan juga pengaturan usaha (alamat, rekening, logo) dari cadangan? Pengaturan di perangkat ini akan diganti.')) N.settings(j.pengaturan);
   };
 
-  window.BPRiwayat = {keep, flush};
+  /* ---------- Sinkron ke akun admin ---------- */
+  let sb = null, jalan = false, lagi = false, tSync, gagal = false, tunda = 0;
+  const ls = {get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (_){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (_){} }};
+  const ket = () => gagal ? 'Belum tersinkron, dicoba lagi otomatis.' : tunda ? tunda + ' belum terkirim.' : 'Tersinkron di semua perangkat.';
+  function lampu(){ const e = $('bpSync'); if (!e || !sb) return; e.hidden = false; e.classList.toggle('tunda', gagal || tunda > 0); e.textContent = jalan ? 'Menyinkronkan…' : gagal ? 'Belum tersinkron' : tunda ? tunda + ' belum terkirim' : 'Tersinkron'; }
+  function antre(ms){ if (!sb) return; clearTimeout(tSync); tSync = setTimeout(sinkron, ms ?? 1500); }
+  const kotor = l => l.upd !== l.sync;
+  const buka = l => N.o().rid === l.rid;
+  // Terapkan satu nota dari server ke perangkat ini. Perubahan lokal yang bentrok disimpan sebagai salinan, tidak dibuang.
+  async function terima(r){
+    if (buka({rid: r.id}) && timer) await flush();
+    const l = await get(r.id);
+    if (l && l.rev === r.rev && !kotor(l)) return;
+    const s = {rid: r.id, upd: r.updated_at, sync: r.updated_at, o: r.data, rev: r.rev, luar: !l || !!l.luar};
+    if (l && kotor(l)){
+      const inti = o => Object.assign({}, o, {stok: null});
+      // Beda hanya di catatan "sudah dicatat ke stok": bukan bentrok, ikuti yang sudah tercatat di server
+      if (!l.del && !r.deleted_at && l.rev !== r.rev && sama(inti(l.o), inti(r.data)) && r.data.stok){ await tx('readwrite', t => t.put(s)); if (buka(s)) N.open(clone(s.o)); return; }
+      if (!l.del && !r.deleted_at && sama(l.o, r.data)){ await tx('readwrite', t => t.put(Object.assign({}, l, {rev: r.rev, sync: l.upd}))); return; }
+      if (l.rev === r.rev) return; // perubahan kita belum terkirim, tidak ada yang baru dari server
+      if (l.del && r.deleted_at){ await tx('readwrite', t => t.delete(r.id)); return; }
+      if (r.deleted_at){ await tx('readwrite', t => t.put(Object.assign({}, l, {rev: r.rev}))); return; } // dihapus di sana, diedit di sini: pertahankan yang diedit
+      if (l.o.pesanan && !l.rev){ await tx('readwrite', t => t.put(Object.assign({}, l, {rev: r.rev}))); return; } // nota dari pesanan: isi terbaru dari pesanannya yang dipakai
+      if (!l.del){
+        const c = clone(l.o); c.rid = uuid(); delete c.stok; if (!/ \(salinan\)$/.test(c.no || '')) c.no = (c.no || '') + ' (salinan)';
+        await tx('readwrite', t => t.put({rid: c.rid, upd: new Date().toISOString(), o: c}));
+        N.toast('Nota ' + r.data.no + ' juga diubah di perangkat lain. Versi perangkat ini disimpan sebagai salinan.');
+      }
+    }
+    if (r.deleted_at){ if (l) await tx('readwrite', t => t.delete(r.id)); if (buka({rid: r.id})) N.blank(); return; }
+    await tx('readwrite', t => t.put(s));
+    if (buka(s) && !sama(N.o(), s.o)) N.open(clone(s.o));
+  }
+  async function tarik(){
+    const mulai = ls.get('bp_nota_tarik'), PG = 500; let akhir = mulai;
+    for (let a = 0; ; a += PG){
+      let q = sb.from('notas').select('*').order('updated_at').order('id').range(a, a + PG - 1);
+      if (mulai) q = q.gte('updated_at', new Date(new Date(mulai) - 12e4).toISOString());
+      const r = await q; if (r.error) throw r.error;
+      for (const x of r.data){ await terima(x); if (!akhir || x.updated_at > akhir) akhir = x.updated_at; }
+      if (r.data.length < PG) break;
+    }
+    if (akhir) ls.set('bp_nota_tarik', akhir);
+  }
+  async function kirim(){
+    for (const l of (await all()).filter(kotor)){
+      if (!/^[0-9a-f-]{36}$/i.test(l.rid)) continue;
+      const r = await sb.rpc('sync_nota', {p_id: l.rid, p_rev: l.rev || null, p_data: l.o, p_deleted: !!l.del}); if (r.error) throw r.error;
+      if (r.data.status === 'konflik'){ await terima(r.data.nota); lagi = true; continue; }
+      await tx('readwrite', t => { t.get(l.rid).onsuccess = e => { const n = e.target.result; if (!n) return; if (l.del && n.upd === l.upd) t.delete(l.rid); else t.put(Object.assign(n, {rev: r.data.rev, sync: l.upd})); }; });
+    }
+  }
+  // Pengaturan usaha dan kalkulator: satu isi untuk semua perangkat
+  const cap = v => { let h = 5381; const t = teks(v); for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) | 0; return h + ':' + t.length; };
+  const SET = {nota: {lokal: 'bp_set', isi: v => N.settings(v), tanya: true}, kalkulator: {lokal: 'bp_calc2', isi: v => N.kalk(v)}};
+  async function setelan(){
+    const r = await sb.from('app_settings').select('*'); if (r.error) throw r.error;
+    for (const k in SET){
+      const c = SET[k], ada = localStorage.getItem(c.lokal) !== null, st = ls.get('bp_sinkron_' + k) || {}, s = r.data.find(x => x.key === k), kini = clone(c.isi());
+      const beda = ada && cap(kini) !== st.cap, baru = s && s.rev !== st.rev;
+      const pakai = v => { c.isi(clone(v)); ls.set('bp_sinkron_' + k, {rev: s.rev, cap: cap(c.isi())}); };
+      if (!beda && !baru) continue;
+      if (s && baru && cap(s.value) === cap(kini)){ ls.set('bp_sinkron_' + k, {rev: s.rev, cap: cap(kini)}); continue; }
+      if (baru && (!beda || !c.tanya || confirm('Pengaturan usaha (alamat, rekening, logo) di akun berbeda dengan perangkat ini.\n\nOK = pakai yang dari akun\nBatal = pakai yang di perangkat ini untuk semua perangkat'))){ pakai(s.value); continue; }
+      const w = await sb.rpc('save_setting', {p_key: k, p_rev: s ? s.rev : null, p_value: kini}); if (w.error) throw w.error;
+      if (w.data.status === 'ok') ls.set('bp_sinkron_' + k, {rev: w.data.rev, cap: cap(kini)}); else lagi = true;
+    }
+  }
+  async function sinkron(){
+    if (!sb) return; if (jalan){ lagi = true; return; }
+    jalan = true; lagi = false; lampu();
+    try {
+      await flush(); await tarik(); await kirim(); await setelan(); gagal = false;
+      // Nomor nota baru melanjutkan nomor terbesar dari semua perangkat
+      const pre = (N.settings().pre || 'BP').trim() + '-', L = await all(), big = Math.max(0, ...L.map(r => String(r.o.no || '')).filter(n => n.startsWith(pre)).map(n => +((n.slice(pre.length).match(/^\d{4}-(\d{1,5})$/) || [])[1] || 0)));
+      if (big > N.counter()){ N.counter(big); if (!filled(N.o()) && !N.o().rid) N.blank(); }
+    } catch (_){ gagal = true; }
+    try { tunda = (await all()).filter(kotor).length; } catch (_){}
+    jalan = false; lampu(); if (D.open) reload(); if (lagi) antre(400); else if (gagal) antre(30000);
+  }
+  window.addEventListener('bp-admin-siap', () => { sb = window.BPSb; sinkron(); });
+  window.addEventListener('bp-set-simpan', () => antre(3000));
+  window.addEventListener('online', () => antre(200));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) antre(200); });
+  setInterval(() => { if (!document.hidden && sb && !jalan) antre(0); }, 60000);
+
+  window.BPRiwayat = {keep, flush, sinkron};
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   // Nota yang sudah ada langsung masuk riwayat, lalu buka nota kiriman dari halaman Pesanan (bila ada)
   flush().then(ok => {

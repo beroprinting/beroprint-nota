@@ -153,7 +153,7 @@
     P = (pr.data || []).map(p => enrich(Object.assign(p, {pv: priv[p.id] || null, units: pun[p.id] || []})));
     realized = null;
     if (!tr.error) try { const d = await window.BPLaporan.penjualan(sb, since30, '2999-12-31'), k = d.rows.filter(r => r.cost !== null);
-      realized = {revenue: d.rows.reduce((a, r) => a + r.net, 0), profit: k.reduce((a, r) => a + r.net - r.cost, 0), nNoCost: d.rows.length - k.length, nNota: d.trx.length}; } catch (_){}
+      realized = {revenue: d.rows.reduce((a, r) => a + r.net, 0), profit: k.reduce((a, r) => a + r.net - r.cost, 0), nNoCost: d.rows.length - k.length, nNota: d.trx.length}; window.BPKeuangan.home(d); } catch (_){}
     loaded = true;
     renderAll();
   }
@@ -827,10 +827,10 @@
   }
   // Cadangan berisi semua tabel usaha. Gagal satu tabel = tidak ada file, supaya tidak ada cadangan yang diam-diam tidak lengkap.
   const BACKUP = {units:['id'], product_units:['id'], categories:['id'], suppliers:['id'], products:['id'], product_private:['product_id'], stock_movements:['id'], nota_sales:['nota_key'], nota_sale_lines:['id'],
-    customers:['id'], orders:['id'], order_lines:['id'], order_payments:['id'], order_files:['id'], purchases:['id'], purchase_lines:['id'], purchase_payments:['id'], activity_log:['id']};
+    customers:['id'], orders:['id'], order_lines:['id'], order_payments:['id'], order_files:['id'], purchases:['id'], purchase_lines:['id'], purchase_payments:['id'], cash_entries:['id'], nota_payments:['id'], notas:['id'], app_settings:['key'], activity_log:['id']};
   async function backup(){
     const b = $('#btnBk'), m = $('#bkMsg'); b.disabled = true; m.hidden = true; b.textContent = 'Menyiapkan…';
-    const out = {app: 'beroprint-admin', versi: 1, skema: '004', dibuat: new Date().toISOString(), tabel: {}}; let err = null;
+    const out = {app: 'beroprint-admin', versi: 1, skema: '005', dibuat: new Date().toISOString(), tabel: {}}; let err = null;
     for (const t in BACKUP){ const r = await fetchAll(() => sb.from(t).select('*').order(BACKUP[t][0])); if (r.error){ err = t + ': ' + r.error.message; break; } out.tabel[t] = r.data; }
     b.disabled = false; b.textContent = 'Unduh backup';
     if (err){ m.className = 'msg err'; m.textContent = 'Backup belum dibuat karena ada data yang gagal dibaca (' + err + ').'; m.hidden = false; return; }
@@ -855,16 +855,16 @@
     let el = $('#bpToast'); if (!el){ el = document.createElement('div'); el.id = 'bpToast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2400);
   }
-  const SUBS = {ringkasan:'sHome', analisis:'sAna', pesanan:'sOrd', pelanggan:'sCust', pembelian:'sBuy', produk:'sProd', riwayat:'sLog', laporan:'sRep', impor:'sImp', pengaturan:'sSet'};
+  const SUBS = {ringkasan:'sHome', analisis:'sAna', pesanan:'sOrd', pelanggan:'sCust', pembelian:'sBuy', produk:'sProd', riwayat:'sLog', keuangan:'sKeu', laporan:'sRep', impor:'sImp', pengaturan:'sSet'};
   function route(){
     const k = (location.hash.slice(1) || 'ringkasan'); const key = SUBS[k] ? k : 'ringkasan';
     Object.entries(SUBS).forEach(([h, id]) => $('#' + id).hidden = h !== key);
     $$('.subnav a').forEach(a => a.getAttribute('href') === '#' + key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     const now = $('.subnav [aria-current]'), nav = $('.subnav'); if (now) nav.scrollLeft = now.offsetLeft - nav.clientWidth / 2 + now.clientWidth / 2;
     if (key === 'riwayat' && loaded) loadLog();
-    window.BPPesanan.show(key); if (loaded){ window.BPLaporan.show(key); window.BPAnalisis.show(key); }
+    window.BPPesanan.show(key); if (loaded){ window.BPLaporan.show(key); window.BPAnalisis.show(key); window.BPKeuangan.show(key); }
   }
-  function renderAll(){ renderHome(); renderJenis(); renderProd(); renderSet(); window.BPPesanan.render(); window.BPKatalog.render(); window.BPLaporan.show(location.hash.slice(1)); window.BPAnalisis.show(location.hash.slice(1)); if (location.hash === '#riwayat') loadLog(); }
+  function renderAll(){ renderHome(); renderJenis(); renderProd(); renderSet(); window.BPPesanan.render(); window.BPKatalog.render(); window.BPLaporan.show(location.hash.slice(1)); window.BPAnalisis.show(location.hash.slice(1)); window.BPKeuangan.show(location.hash.slice(1)); if (location.hash === '#riwayat') loadLog(); }
 
   function bind(){
     document.body.insertAdjacentHTML('beforeend', DRAWER);
@@ -900,7 +900,7 @@
       if (e.target.name === 'unit'){ applyKind(); drawUnits(); }
       if (e.target.name === 'sell_by'){ F('unit').innerHTML = unitOptions(e.target.value === 'm2' ? 'm²' : (F('unit').value === 'm²' ? 'Lembar' : F('unit').value), kindNow()); applyKind(); drawUnits(); }
     });
-    bindSet(); window.BPPesanan.bind(); window.BPLaporan.bind(); window.BPAnalisis.bind(); window.BPKatalog.bind();
+    bindSet(); window.BPPesanan.bind(); window.BPLaporan.bind(); window.BPAnalisis.bind(); window.BPKeuangan.bind(); window.BPKatalog.bind();
     $('#phFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
       if (f.size > 3 * 1024 * 1024){ alert('Foto lebih dari 3 MB. Perkecil dulu, lalu pilih lagi.'); e.target.value = ''; return; }
       photoFile = f; photoRemove = false; dirty = true; renderPhoto(URL.createObjectURL(f)); };

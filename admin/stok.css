@@ -188,6 +188,20 @@ button.link:hover{text-decoration:underline}
 @media (max-width:900px){.row.dua{grid-template-columns:1fr}}
 @media (max-width:560px){#anK .kpi{min-height:0}.anav{width:100%}.graf{margin-left:46px;height:230px}.gb em.jr{display:none}.per{flex:1;justify-content:space-between}}
 
+/* Keuangan */
+.hari{margin-bottom:14px}a.stat.kpi{text-decoration:none;color:inherit}a.stat.accent{color:#fff}.kpi.hk{min-height:150px}a.stat.kpi:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.row.dua.hrow{margin:0 0 14px;grid-template-columns:1.5fr 1fr}#hrG{height:220px}
+.kebar{display:flex;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px}.kebar .rseg{margin:0}.kebar{align-items:center}#kePer{display:flex;gap:8px;flex-wrap:nowrap}.mlist button>.q{flex:none}#keK{margin-bottom:14px}#keK .kpi{min-height:150px}
+.row.lrow{grid-template-columns:1.5fr 1fr;align-items:start}
+.lr{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line-2);font-size:15px}.phead+.lr{border-top:0}.lr small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}.lr b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.lr.jml{border-top:1px solid var(--ink);font-weight:700}.lr.jml b{font-weight:800;font-size:17px}.lr.jml small{font-weight:400}.lr.akhir b{font-size:22px;letter-spacing:-.02em}
+.kasr{margin-bottom:14px}.kasr .jcard,.antop .jcard{cursor:default}.kasr .jcard:hover,.antop .jcard:hover{border-color:transparent}
+.ktable .mati td{opacity:.6}.ktable .mati b,.ktable .mati .num{text-decoration:line-through}.ktable th.r,.ktable td.r{text-align:right}
+.tg{margin-top:16px}.tgh{display:flex;justify-content:space-between;gap:12px;margin:0 2px 8px;font-size:15px}.tgh b:last-child{white-space:nowrap}
+.polos{border:0;margin:0;padding:0;min-width:0;display:grid;gap:12px}
+@media (max-width:900px){.row.dua.hrow,.row.lrow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){#hrG{height:200px}.kpi.hk,#keK .kpi{min-height:0}.kpis.hari{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hari .kpi{padding:14px;min-width:0}.stat.kpi.hk b{font-size:18px;white-space:normal;overflow-wrap:anywhere}.kebar .rseg,.kebar .anav{width:100%}#kePer{flex-wrap:wrap}}
+
 /* Katalog publik */
 .kp{display:flex;gap:12px;align-items:center}.kp img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}.kp>div{min-width:0}.kp .link{color:var(--ink);font-size:14px;overflow-wrap:anywhere}
 .kpl .ra{display:flex;gap:8px;align-items:center}.kpl{max-height:560px;overflow:auto}
@@ -234,6 +248,7 @@ button.link:hover{text-decoration:underline}
   .otable td:nth-child(2),.btable td:nth-child(2){grid-column:1/-1}.clip{max-width:none}
   .otable td:nth-child(2)::before,.btable td:nth-child(2)::before{content:none}.otable td:nth-child(3)::before{content:"Tanggal jadi"}.otable td:nth-child(4)::before{content:"Total"}.otable td:nth-child(5)::before{content:"Bayar"}.otable td:nth-child(6)::before{content:"Status"}
   .ctable td:nth-child(2)::before{content:"Transaksi"}.ctable td:nth-child(3)::before{content:"Total belanja"}.ctable td:nth-child(4)::before{content:"Belum lunas"}.ctable td:nth-child(5)::before{content:"Terakhir"}
+  .ktable td:nth-child(2)::before{content:"Tanggal"}.ktable td:nth-child(3)::before{content:"Jenis"}.ktable td:nth-child(4)::before{content:"Metode"}.ktable td:nth-child(5)::before{content:"Jumlah"}.ktable td.r{text-align:left}
   .btable td:nth-child(3)::before{content:"Total"}.btable td:nth-child(4)::before{content:"Status"}
   .drawer .line .g2,#oPayF>.g2,#bPayF>.g2{grid-template-columns:1fr 1fr}.dfoot .btn{flex:1 1 auto}.dfoot .grow{display:none}
 }
