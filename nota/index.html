@@ -40,8 +40,9 @@ textarea{min-height:64px;resize:vertical}
 .seg button{min-height:44px;border:0;background:transparent;cursor:pointer;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--cy);color:#fff}
 .items{display:grid;gap:8px}
-.it{display:grid;grid-template-columns:22px minmax(0,1fr) 58px 100px 40px;gap:6px;align-items:center}
-@media(max-width:600px){.it{grid-template-columns:22px minmax(0,1fr) minmax(0,1.4fr) 40px;padding-bottom:8px;border-bottom:1px solid var(--line)}.it b{grid-row:span 2}.it input[data-f='0']{grid-column:2/5}.ith{display:none!important}}
+.it{display:grid;grid-template-columns:22px minmax(0,1fr) 52px 78px 92px 40px;gap:6px;align-items:center}
+.it select{padding:8px 4px;min-width:0;width:100%}
+@media(max-width:600px){.it{grid-template-columns:22px minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.3fr) 40px;padding-bottom:8px;border-bottom:1px solid var(--line)}.it b{grid-row:span 2}.it input[data-f='0']{grid-column:2/6}.ith{display:none!important}}
 .it b{font-size:13px;color:var(--mut);text-align:center}
 .it input{padding:8px}
 .x{width:40px;height:44px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:var(--mut)}
@@ -121,7 +122,7 @@ textarea{min-height:64px;resize:vertical}
 .nt th:first-child{border-radius:8px 0 0 8px}.nt th:last-child{border-radius:0 8px 8px 0}
 .nt td{padding:7px 10px;border-bottom:1px solid #e6e7ec;height:33px;vertical-align:middle}
 .nt tbody tr:nth-child(even) td{background:#f7f7f9}
-.nt .c{text-align:center;width:40px}.nt .q{text-align:center;width:56px}.nt .r{text-align:right;white-space:nowrap}
+.nt .c{text-align:center;width:40px}.nt .q{text-align:center;width:56px}.nt .r{text-align:right;white-space:nowrap}.nt .u{white-space:nowrap}.nt.nou .u{display:none}
 .nt td.r:last-child{font-weight:700}
 .stamp{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) rotate(-14deg);border:5px double rgba(239,80,39,.32);color:rgba(239,80,39,.24);font-size:76px;font-weight:800;letter-spacing:.12em;padding:2px 26px 2px 36px;border-radius:14px;pointer-events:none;white-space:nowrap;line-height:1.15}
 .stamp small{display:block;font-size:12px;letter-spacing:.2em;text-align:center;margin-top:-4px;padding-bottom:6px}
@@ -188,7 +189,7 @@ input,select,textarea{border-radius:12px}
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
 <div class="bpbar"><a class="bpbrand" href="../" aria-label="BeroPrint, katalog"><img src="../assets/mark.png" alt=""><b>beroprint</b></a><nav class="bpnav" aria-label="Pindah halaman"><a href="../admin/">Admin</a><a href="../" target="_blank" rel="noopener">Katalog</a></nav></div>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (9) · riwayat nota di perangkat, QR info barcodebbm.com di nota</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (10) · nota dari pesanan, riwayat nota di perangkat</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -263,7 +264,7 @@ input,select,textarea{border-radius:12px}
 
   <div class="card">
     <h2>Barang (maks. 10)</h2>
-    <div class="it ith" aria-hidden="true" style="font-size:12px;color:var(--mut);font-weight:700"><span></span><span>Nama barang</span><span>Qty</span><span>Harga (Rp)</span><span></span></div>
+    <div class="it ith" aria-hidden="true" style="font-size:12px;color:var(--mut);font-weight:700"><span></span><span>Nama barang</span><span>Qty</span><span>Satuan</span><span>Harga (Rp)</span><span></span></div>
     <div class="items" id="items"></div>
     <div class="chips" id="chips"></div>
     <p class="hint">Ketuk tombol di atas untuk menambah barang yang sering dicetak, lalu ubah harganya.</p>
@@ -363,7 +364,7 @@ input,select,textarea{border-radius:12px}
         <div>
           <div class="tw">
             <table class="nt">
-              <thead><tr><th class="c">No</th><th>Nama barang</th><th class="q">Qty</th><th class="r">Harga</th><th class="r">Subtotal</th></tr></thead>
+              <thead><tr><th class="c">No</th><th>Nama barang</th><th class="q">Qty</th><th class="u">Satuan</th><th class="r">Harga</th><th class="r">Subtotal</th></tr></thead>
               <tbody id="nRows"></tbody>
             </table>
             <div class="stamp" id="nStamp"><span id="nStampT"></span><small id="nStampD"></small></div>
@@ -3154,7 +3155,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function terbilang(n){n=Math.floor(n);const a=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
  const f=x=>x<12?a[x]:x<20?f(x-10)+' belas':x<100?f(Math.floor(x/10))+' puluh '+f(x%10):x<200?'seratus '+f(x-100):x<1000?f(Math.floor(x/100))+' ratus '+f(x%100):x<2000?'seribu '+f(x-1000):x<1e6?f(Math.floor(x/1000))+' ribu '+f(x%1000):x<1e9?f(Math.floor(x/1e6))+' juta '+f(x%1e6):x<1e12?f(Math.floor(x/1e9))+' miliar '+f(x%1e9):f(Math.floor(x/1e12))+' triliun '+f(x%1e12);
  if(!n)return 'nol rupiah';const t=f(n).replace(/\s+/g,' ').trim()+' rupiah';return t.charAt(0).toUpperCase()+t.slice(1)}
-function calc(){const sub=O.items.reduce((s,i)=>s+num(i[1])*num(i[2]),0);const disc=Math.min(num(O.disc),sub);const tot=sub-disc;const dp=num(O.dp);const pel=O.lunas?Math.max(0,tot-dp):0;const bb=Math.max(0,tot-dp-pel);const kb=Math.max(0,dp-tot);const lun=tot>0&&bb===0;const st=lun?'LUNAS':dp>0?'DP':'BELUM BAYAR';return{sub,disc,tot,dp,pel,bb,kb,lun,st,sisa:bb}}
+const amt=i=>Math.round(num(i[1])*num(i[2]));const qtx=v=>num(v).toLocaleString('id-ID',{maximumFractionDigits:3});
+function calc(){const sub=O.items.reduce((s,i)=>s+amt(i),0);const disc=Math.min(num(O.disc),sub);const tot=sub-disc;const dp=num(O.dp);const pel=O.lunas?Math.max(0,tot-dp):0;const bb=Math.max(0,tot-dp-pel);const kb=Math.max(0,dp-tot);const lun=tot>0&&bb===0;const st=lun?'LUNAS':dp>0?'DP':'BELUM BAYAR';return{sub,disc,tot,dp,pel,bb,kb,lun,st,sisa:bb}}
 const qrK={};
 function qrImg(){}
 function qrTo(id,url){if(qrK[id]===url)return;qrK[id]=url;
@@ -3169,8 +3171,8 @@ function render(){
  qrImg();
  $('nNo').textContent=O.no;$('nTgl').textContent=fmtDate(O.tgl);$('nCust').textContent=(O.cust||'-')+(O.custWa?' · '+waShow(O.custWa):'');
  const rows=O.items.filter(i=>i[0]||num(i[1])||num(i[2]));const n=Math.max(5,rows.length);let h='';
- for(let k=0;k<n;k++){const i=rows[k];h+=i?'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i[0])+'</td><td class="q">'+num(i[1]).toLocaleString('id-ID')+'</td><td class="r">'+rp(num(i[2]))+'</td><td class="r">'+rp(num(i[1])*num(i[2]))+'</td></tr>':'<tr><td class="c"></td><td></td><td></td><td></td><td></td></tr>'}
- $('nRows').innerHTML=h;
+ for(let k=0;k<n;k++){const i=rows[k];h+=i?'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i[0])+'</td><td class="q">'+qtx(i[1])+'</td><td class="u">'+esc(i[5]||'')+'</td><td class="r">'+rp(num(i[2]))+'</td><td class="r">'+rp(amt(i))+'</td></tr>':'<tr><td class="c"></td><td></td><td></td><td class="u"></td><td></td><td></td></tr>'}
+ $('nRows').innerHTML=h;$('nRows').parentNode.classList.toggle('nou',!rows.some(i=>i[5]));
  $('nStamp').style.display=c.lun?'':'none';$('nStampT').textContent=S.stamp||'LUNAS';$('nStampD').textContent=fmtDate(O.tgl).replace(/^\w+, /,'');
  $('nTerb').textContent=terbilang(c.tot);
  $('nBank').textContent=S.bank;$('nRek').textContent=S.rek;$('nAn').textContent=S.an;
@@ -3189,25 +3191,31 @@ function render(){
  fit();if($('nLabaBox'))nLaba();
 }
 function waText(c){let t='*NOTA '+S.name+'*\nNo: '+O.no+'\nTanggal: '+fmtDate(O.tgl)+'\nKepada: '+(O.cust||'-')+'\n\n';
- O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+num(i[1])+' x '+rp(num(i[2]))+' = '+rp(num(i[1])*num(i[2]))+'\n'});
+ O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+qtx(i[1])+(i[5]?' '+i[5]:'')+' x '+rp(num(i[2]))+' = '+rp(amt(i))+'\n'});
  if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+(c.dp?rp(c.dp):'-')+'\n'+(c.pel?'Pelunasan: '+rp(c.pel)+'\n':'')+(c.kb?'Kembalian: '+rp(c.kb)+'\n':'')+(c.lun?'Status: *LUNAS* ✅':'*Belum bayar: '+rp(c.bb)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
 function saveO(){delete O.contoh;ls.set('bp_order',O);window.dispatchEvent(new Event('bp-nota-simpan'))}function saveS(){ls.set('bp_set',S)}
 const kosong=()=>({no:nextNo(),tgl:today(),cust:'',custWa:'',items:[['',1,0]],disc:0,dp:0,lunas:false});
 const naik=()=>ls.set('bp_cnt',(ls.get('bp_cnt')||0)+1);
 // Ganti nota yang sedang dibuka, lalu segarkan seluruh form
 function ganti(o){O=o;saveO();for(const id in OF)setV($(id),O[OF[id]]);itemsUI();render();window.dispatchEvent(new Event('bp-nota-ganti'))}
-window.BPNota={o:()=>O,save:()=>saveO(),persist:()=>ls.set('bp_order',O),toast:m=>toast(m),open:o=>ganti(o),
+window.BPNota={o:()=>O,save:()=>saveO(),persist:()=>ls.set('bp_order',O),refresh:()=>{itemsUI();render()},toast:m=>toast(m),open:o=>ganti(o),
  blank:()=>ganti(kosong()),
  copy:o=>{naik();const n=kosong();n.cust=o.cust;n.custWa=o.custWa;n.items=o.items;n.disc=o.disc;ganti(n);toast('Salinan siap diisi: '+n.no)},
  counter:n=>{if(n!==undefined)ls.set('bp_cnt',n);return ls.get('bp_cnt')||0},
  settings:v=>{if(v){S=Object.assign({},DEF,v);saveS();for(const id in SF)$(id).value=S[SF[id]]??'';$('sPOn').checked=S.pOn!==false;prev();itemsUI();render()}return S}};
 function fmtN(v){const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLocaleString('id-ID'):''}
-const val=el=>el.classList.contains('money')?el.value.replace(/\D/g,''):el.value;
+// Qty boleh pecahan memakai koma: 1,5 Meter
+const fmtQ=v=>{const m=String(v??'').replace(/[^\d,]/g,'').match(/^(\d*)(,\d{0,3})?/);return(m[1]?Number(m[1]).toLocaleString('id-ID'):m[2]?'0':'')+(m[2]||'')};
+// Pilihan satuan. Admin yang masuk memperbarui daftar ini dari database (stok-nota.js); tanpa login memakai daftar bawaan.
+const SAT=['Pcs','Buah','Batang','Lembar','Buku','Set','Paket','Pak','Rim','Lusin','Box','Dus','Karton','Roll','Meter','m²','Kg','Liter','Botol'];
+const satOpt=i=>{const own=window.BPNota.units&&window.BPNota.units(i);const l=own||ls.get('bp_satuan')||SAT;const c=String(i[5]||'');return '<option value="">'+(own?'Pilih':'Tanpa')+'</option>'+(c&&!l.some(x=>x.toLowerCase()===c.toLowerCase())?[c].concat(l):l).map(x=>'<option'+(x.toLowerCase()===c.toLowerCase()?' selected':'')+'>'+esc(x)+'</option>').join('')};
+const toQ=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0;
+const val=el=>el.classList.contains('qty')?String(toQ(el.value)):el.classList.contains('money')?el.value.replace(/\D/g,''):el.value;
 const setV=(el,v)=>{el.value=el.classList.contains('money')?fmtN(v):(v??'')};
-document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('money'))return;const pos=el.selectionStart??el.value.length;const before=el.value.slice(0,pos).replace(/\D/g,'').length;el.value=fmtN(el.value);let i=0,n=0;while(i<el.value.length&&n<before){if(/\d/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch(_){}},true);
-function itemsUI(){const box=$('items');box.innerHTML=O.items.map((i,k)=>'<div class="it" data-k="'+k+'"><b>'+(k+1)+'</b><input aria-label="Nama barang '+(k+1)+'" data-f="0" placeholder="Nama barang" value="'+esc(i[0])+'"><input aria-label="Qty" data-f="1" placeholder="Qty" class="money" type="text" inputmode="numeric" value="'+fmtN(i[1])+'"><input aria-label="Harga" data-f="2" placeholder="Harga" class="money" type="text" inputmode="numeric" value="'+fmtN(i[2])+'"><button class="x" type="button" aria-label="Hapus baris">×</button></div>').join('');
+document.addEventListener('input',e=>{const el=e.target;if(el.classList&&el.classList.contains('qty')){const end=el.selectionStart===el.value.length;const p=el.selectionStart;el.value=fmtQ(el.value);try{const k=end?el.value.length:Math.min(p,el.value.length);el.setSelectionRange(k,k)}catch(_){}return}if(!el.classList||!el.classList.contains('money'))return;const pos=el.selectionStart??el.value.length;const before=el.value.slice(0,pos).replace(/\D/g,'').length;el.value=fmtN(el.value);let i=0,n=0;while(i<el.value.length&&n<before){if(/\d/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch(_){}},true);
+function itemsUI(){const box=$('items');box.innerHTML=O.items.map((i,k)=>'<div class="it" data-k="'+k+'"><b>'+(k+1)+'</b><input aria-label="Nama barang '+(k+1)+'" data-f="0" placeholder="Nama barang" value="'+esc(i[0])+'"><input aria-label="Qty" data-f="1" placeholder="Qty" class="qty" type="text" inputmode="decimal" value="'+(i[1]===''||i[1]==null?'':qtx(i[1]))+'"><select aria-label="Satuan" data-f="5">'+satOpt(i)+'</select><input aria-label="Harga" data-f="2" placeholder="Harga" class="money" type="text" inputmode="numeric" value="'+fmtN(i[2])+'"><button class="x" type="button" aria-label="Hapus baris">×</button></div>').join('');
  $('chips').innerHTML=(O.items.length<10?'<button class="chip" type="button" data-p="-1">+ Baris kosong</button>':'')+(O.items.length<10?PRE().map((p,k)=>'<button class="chip" type="button" data-p="'+k+'">+ '+esc(p[0])+'</button>').join(''):'<span class="hint">Sudah 10 barang (maksimal satu nota).</span>')}
-$('items').addEventListener('input',e=>{const r=e.target.closest('.it');if(!r)return;O.items[+r.dataset.k][+e.target.dataset.f]=val(e.target);saveO();render()});
+$('items').addEventListener('input',e=>{const r=e.target.closest('.it');if(!r)return;const i=O.items[+r.dataset.k],f=+e.target.dataset.f;for(let k=i.length;k<f;k++)i[k]=null;i[f]=val(e.target);if(f===5&&window.BPNota.unitSet&&window.BPNota.unitSet(i))itemsUI();saveO();render()});
 $('items').addEventListener('click',e=>{if(!e.target.classList.contains('x'))return;O.items.splice(+e.target.closest('.it').dataset.k,1);if(!O.items.length)O.items.push(['',1,0]);saveO();itemsUI();render()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||O.items.length>=10)return;const p=+b.dataset.p;O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push(p<0?['',1,0]:[PRE()[p][0],1,PRE()[p][1]]);saveO();itemsUI();render();const ins=$('items').querySelectorAll('.it:last-child input');(p<0?ins[0]:ins[1])?.focus()});
 const OF={fNo:'no',fTgl:'tgl',fCust:'cust',fCustWa:'custWa',fDisc:'disc',fDp:'dp'};
@@ -3290,7 +3298,7 @@ function krender(){const c=kcalc();$('calcView').classList.toggle('m2',K.m2);$('
  nLaba()}
 function nLaba(){const c=calc();const m=O.items.reduce((s,i)=>s+(i[3]!=null?num(i[3])*num(i[1]):0),0);const known=O.items.filter(i=>i[0]&&i[3]!=null).length,all=O.items.filter(i=>i[0]).length;
  const box=$('nLabaBox');if(!all){box.innerHTML='<p class="hint">Nota masih kosong.</p>';return}
- const sub=O.items.reduce((s,i)=>s+(i[3]!=null?num(i[1])*num(i[2]):0),0);const disc=c.sub?c.disc*sub/c.sub:0;
+ const sub=O.items.reduce((s,i)=>s+(i[3]!=null?amt(i):0),0);const disc=c.sub?c.disc*sub/c.sub:0;
  box.innerHTML='<div><span>Barang dengan modal tercatat</span><span>'+known+' dari '+all+'</span></div><div><span>Penjualan barang itu</span><span>'+rp(sub-disc)+'</span></div><div><span>Modalnya</span><span>'+rp(m)+'</span></div><div class="big"><span>Perkiraan laba</span><span>'+rp(sub-disc-m)+'</span></div>'}
 function kfill(){for(const id in KF)setV($(id),K[KF[id]])}
 for(const id in KF)$(id).addEventListener('input',e=>{K[KF[id]]=val(e.target);ksave();krender()});
@@ -3299,7 +3307,7 @@ $('kmP').addEventListener('click',()=>kmode(false));$('kmM').addEventListener('c
 $('kReset').addEventListener('click',()=>{Object.assign(K,{name:'',q:1,b:0,t:0,f:0,o:0,w:0});ksave();kfill();krender()});
 $('kToNota').addEventListener('click',()=>{const c=kcalc();if(O.items.length>=10){toast('Nota sudah 10 barang');return}
  let nm=K.name||'Barang';if(K.m2)nm+=' '+String(+num(K.p)).replace('.',',')+'×'+String(+num(K.l)).replace('.',',')+' m';
- O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push([nm,c.q,c.unit,Math.round(c.per)]);saveO();itemsUI();render();nLaba();toast('Masuk ke nota: '+nm)});
+ O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push([nm,c.q,c.unit,Math.round(c.per),null,K.m2?'Lembar':null]);saveO();itemsUI();render();nLaba();toast('Masuk ke nota: '+nm)});
 function tab(k){$('tabN').setAttribute('aria-selected',!k);$('tabK').setAttribute('aria-selected',k);$('notaView').hidden=k;$('calcView').hidden=!k;$('topActs').style.display=k?'none':'';if(k)krender();else fit();try{history.replaceState(null,'',k?'#kalkulator':'#nota')}catch(e){}}
 $('tabN').addEventListener('click',()=>tab(false));$('tabK').addEventListener('click',()=>tab(true));
 const KEYS=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','000',',','='];

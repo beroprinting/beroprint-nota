@@ -51,6 +51,9 @@
 .buy{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .price{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .price small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0}
+.price s{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0;margin-right:6px}
+.ph .hemat{position:absolute;top:10px;right:10px;background:var(--orange-ink);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+.card{position:relative}.acts .btn::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
 .acts{display:flex;gap:6px}
 .acts .btn{min-height:42px;font-size:14px;padding:0 16px}
 .card.is-habis .ph img{filter:grayscale(.85);opacity:.7}
@@ -68,6 +71,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   .body{padding:10px 4px 4px}.card h3{font-size:15px}.desc{display:none}.price{font-size:17px}
   .buy{flex-direction:column;align-items:stretch}.acts{flex-direction:column}.acts .btn{width:100%}
   .ph .chip-st{font-size:11px;top:8px;left:8px;padding:4px 8px}
+  .ph .hemat{font-size:11px;top:auto;right:auto;bottom:8px;left:8px;padding:4px 8px}.price s{display:block;margin:0}
   .wa-label{display:none}.tools h2{display:none}
   .steps li small{display:none}.steps li{align-items:center;padding:10px 12px}.steps ol{gap:8px}
   .tools .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.tools .seg::-webkit-scrollbar{display:none}
@@ -145,6 +149,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   $('#yr').textContent = new Date().getFullYear();
   $('#waTop').href = $('#waSteps').href = wa('Halo ' + (C.shopName||'BeroPrint') + ', saya mau tanya produk.');
 
+  const d0 = new Date(), hariIni = d0.getFullYear() + '-' + String(d0.getMonth()+1).padStart(2,'0') + '-' + String(d0.getDate()).padStart(2,'0');
   let all = [], cat = '';
 
   function render(){
@@ -158,19 +163,19 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
     $('#list').innerHTML = rows.map(p => {
       const av = AV[p.availability] ? p.availability : 'pesan';
       const img = safeUrl(p.photo_url);
-      const shop = safeUrl(p.shopee_url);
+      const disc = p.discount_price > 0 && p.discount_price < p.price && (!p.discount_until || p.discount_until >= hariIni) ? p.discount_price : 0;
+      const hemat = disc ? Math.floor((p.price - disc) / p.price * 100) : 0;
       const msg = av === 'habis'
         ? 'Halo, produk "' + p.name + '" sedang habis. Kapan tersedia lagi?'
-        : 'Halo, saya mau pesan/tanya "' + p.name + '" (' + rp(p.price) + ' / ' + (p.unit||'pcs') + ').';
+        : 'Halo ' + (C.shopName||'BeroPrint') + ', saya mau pesan:\n' + p.name + '\nHarga: ' + rp(disc || p.price) + ' per ' + (p.unit||'pcs') + (disc ? ' (diskon dari ' + rp(p.price) + ')' : '') + '\nJumlah: \nCatatan: ';
       return '<article class="card'+(av==='habis'?' is-habis':'')+'">'
         + '<div class="ph">' + (img ? '<img loading="lazy" src="'+esc(img)+'" alt="'+esc(p.name)+'">'
             : '<div class="noimg"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 7"/></svg></div>')
-        + '<span class="chip-st dot st-'+av+'">'+AV[av]+'</span></div>'
+        + '<span class="chip-st dot st-'+av+'">'+AV[av]+'</span>' + (hemat ? '<span class="hemat">Hemat '+hemat+'%</span>' : '') + '</div>'
         + '<div class="body">' + (p.category ? '<span class="cat">'+esc(p.category)+'</span>' : '')
         + '<h3>'+esc(p.name)+'</h3>' + (p.description ? '<p class="desc">'+esc(p.description)+'</p>' : '')
-        + '<div class="buy"><div class="price">'+rp(p.price)+'<small>per '+esc(p.unit||'pcs')+'</small></div>'
-        + '<div class="acts">' + (shop ? '<a class="btn btn-soft" target="_blank" rel="noopener" href="'+esc(shop)+'">Shopee</a>' : '')
-        + '<a class="btn '+(av==='habis'?'btn-ghost':'btn-primary')+'" target="_blank" rel="noopener" href="'+wa(msg)+'">'+(av==='habis'?'Tanya stok':'Pesan via WA')+'</a>'
+        + '<div class="buy"><div class="price">'+(disc ? '<s><span class="sr">Harga normal </span>'+rp(p.price)+'</s>' : '')+rp(disc || p.price)+'<small>per '+esc(p.unit||'pcs')+'</small></div>'
+        + '<div class="acts"><a class="btn '+(av==='habis'?'btn-ghost':'btn-primary')+'" target="_blank" rel="noopener" aria-label="'+(av==='habis'?'Tanya stok ':'Pesan ')+esc(p.name)+' lewat WhatsApp" href="'+wa(msg)+'">'+(av==='habis'?'Tanya stok':'Pesan via WA')+'</a>'
         + '</div></div></div></article>';
     }).join('');
   }
@@ -207,7 +212,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   }
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {auth:{persistSession:false}});
   sb.from('products')
-    .select('id,slug,name,category,description,price,unit,photo_url,shopee_url,availability')
+    .select('id,slug,name,category,description,price,unit,photo_url,availability,discount_price,discount_until')
     .eq('published', true).order('sort_order').order('name')
     .then(({data, error}) => {
       if (error) return empty('Katalog belum bisa dimuat', 'Coba muat ulang halaman sebentar lagi, atau tanyakan langsung ke admin.');

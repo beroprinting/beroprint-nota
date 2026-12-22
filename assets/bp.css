@@ -37,7 +37,7 @@ img{max-width:100%;display:block}
 .seg a,.seg button{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:0;background:transparent;
   font:inherit;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;cursor:pointer;white-space:nowrap}
 .seg a:hover,.seg button:hover{color:var(--ink)}
-.seg [aria-current="page"],.seg [aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg [aria-current="page"],.seg [aria-pressed="true"],.seg [aria-current="page"]:hover,.seg [aria-pressed="true"]:hover{background:var(--ink);color:#fff}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
 .icon-btn:hover{border-color:var(--ink)}
 

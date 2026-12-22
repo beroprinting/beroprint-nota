@@ -4,9 +4,9 @@ Web BeroPrint dengan tiga bagian:
 
 | Alamat | Untuk | Isi |
 |---|---|---|
-| `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, ketersediaan, tombol pesan via WhatsApp/Shopee. |
+| `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, diskon, ketersediaan, dan tombol pesan via WhatsApp. |
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
-| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (9)), bisa dipasang di HP dan jalan tanpa internet. |
+| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (10)), bisa dipasang di HP dan jalan tanpa internet. |
 
 Alamat situs: https://beroprinting.github.io/beroprint-nota/
 
@@ -40,9 +40,9 @@ Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu
 
 ## Produk & stok (admin)
 
-Menu di `/admin/`: **Ringkasan**, **Produk & stok**, **Riwayat stok**, **Impor data**, **Pengaturan**. Butuh migrasi
+Menu di `/admin/`: **Ringkasan**, **Analisis**, **Pesanan**, **Pelanggan**, **Produk & stok**, **Pembelian**, **Riwayat stok**, **Laporan**, **Impor data**, **Pengaturan**. Butuh migrasi
 [`supabase/002-produk-stok.sql`](supabase/002-produk-stok.sql) (jalankan sekali di SQL Editor setelah `schema.sql`),
-lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql). Jangan menjalankan ulang file yang lebih lama setelah yang lebih baru.
+lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql), lalu [`supabase/004-pesanan.sql`](supabase/004-pesanan.sql). Jangan menjalankan ulang file yang lebih lama setelah yang lebih baru.
 
 - Modal, biaya tambahan, pemasok, SKU, stok, dan riwayat hanya bisa dibaca akun admin.
 - Stok hanya berubah lewat riwayat (stok masuk, rusak, koreksi, dipesan, nota). Riwayat tidak bisa diubah atau dihapus.
@@ -55,8 +55,20 @@ lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql).
   Tanpa login, nota bekerja seperti biasa.
 
 Rumus: nilai persediaan = Σ stok fisik × (modal + biaya tambahan); nilai jual potensial = Σ stok fisik × harga jual;
-estimasi laba kotor = selisih keduanya (perkiraan). Laba kotor tercatat = dari nota yang sudah dicatat ke stok:
-qty × harga nota − porsi diskon − qty × modal saat dicatat.
+estimasi laba kotor = selisih keduanya (perkiraan). Laba kotor tercatat = dari pesanan selesai dan nota yang sudah dicatat ke stok:
+qty × harga nota − porsi diskon − qty × modal atau biaya produksi saat dicatat.
+
+## Pesanan, satuan, analisis, dan katalog
+
+- **Pesanan** menahan stok, dan stok baru berkurang saat berstatus Selesai. Penjualan langsung mengurangi stok seketika.
+  Setiap transaksi dan pembayaran punya kunci unik, jadi menyimpan ulang setelah koneksi putus tidak mencatat dua kali.
+- **Satuan**: stok dan modal disimpan dalam satuan dasar produk. Isi dan harga per box, lusin, dan lainnya diatur per produk;
+  setiap baris transaksi menyimpan satuan, isi, dan harganya sendiri, jadi transaksi lama tidak berubah.
+- **Analisis, Laporan, dan Ringkasan** memakai satu sumber angka (`BPLaporan.penjualan`): pesanan Selesai + nota yang dicatat ke stok,
+  setelah diskon. Nota yang dibuat dari pesanan tidak dihitung lagi. Omzet bukan laba, dan laba kotor belum dikurangi biaya operasional.
+- **Pengaturan → Katalog publik**: menampilkan atau menyembunyikan produk, dan memberi harga diskon dengan tanggal berakhir opsional.
+  Diskon hanya untuk satuan dasar dan harus di bawah harga jual (dijaga database).
+- File desain pelanggan disimpan di bucket privat `order-files`.
 
 ## Pasang Nota di HP
 
