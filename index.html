@@ -212,11 +212,11 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   }
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {auth:{persistSession:false}});
   sb.from('products')
-    .select('id,slug,name,category,description,price,unit,photo_url,availability,discount_price,discount_until')
+    .select('id,slug,name,variant,category,description,price,unit,photo_url,availability,discount_price,discount_until')
     .eq('published', true).order('sort_order').order('name')
     .then(({data, error}) => {
       if (error) return empty('Katalog belum bisa dimuat', 'Coba muat ulang halaman sebentar lagi, atau tanyakan langsung ke admin.');
-      setup(data || []);
+      setup((data || []).map(p => Object.assign(p, {name: p.name + (p.variant ? ' ' + p.variant : '')})));
     });
 })();
 </script>
