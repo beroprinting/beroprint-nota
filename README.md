@@ -6,7 +6,7 @@ Web BeroPrint dengan tiga bagian:
 |---|---|---|
 | `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, diskon, ketersediaan, dan tombol pesan via WhatsApp. |
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
-| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (10)), bisa dipasang di HP dan jalan tanpa internet. |
+| `/nota/` | Pemilik | Menu Nota dan Kalkulator dari admin (versi 22 Des 2026 (11)). Tanpa login tetap bisa dipakai, tetapi datanya hanya di perangkat itu. |
 
 Alamat situs: https://beroprinting.github.io/beroprint-nota/
 
@@ -20,8 +20,8 @@ Pratinjau katalog dengan produk contoh: buka `/?demo=1`.
   sedangkan `product_private` dan `stock_movements` hanya bisa dibaca dan diubah oleh akun di tabel `admins`.
 - `config.js` hanya berisi URL Supabase dan *anon/publishable key*, yang memang aman untuk browser.
   Jangan pernah menaruh *service_role key* atau password di repo.
-- Data nota (riwayat nota, pengaturan usaha, nomor nota, kalkulator) tersimpan di browser perangkat masing-masing.
-  Cadangkan lewat halaman Nota → **Riwayat** → **Unduh cadangan**.
+- Riwayat nota, pengaturan usaha, dan kalkulator tersimpan di browser, dan disamakan dengan database (`notas`, `app_settings`) saat admin masuk.
+  Bila satu nota diubah di dua perangkat sekaligus, keduanya disimpan: versi perangkat yang terlambat menjadi "(salinan)".
 
 ## Supabase
 
@@ -40,9 +40,9 @@ Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu
 
 ## Produk & stok (admin)
 
-Menu di `/admin/`: **Ringkasan**, **Analisis**, **Pesanan**, **Pelanggan**, **Produk & stok**, **Pembelian**, **Riwayat stok**, **Laporan**, **Impor data**, **Pengaturan**. Butuh migrasi
+Menu di `/admin/`: **Ringkasan**, **Analisis**, **Pesanan**, **Nota**, **Kalkulator**, **Pelanggan**, **Produk & stok**, **Pembelian**, **Keuangan**, **Riwayat stok**, **Laporan**, **Impor data**, **Pengaturan**. Butuh migrasi
 [`supabase/002-produk-stok.sql`](supabase/002-produk-stok.sql) (jalankan sekali di SQL Editor setelah `schema.sql`),
-lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql), lalu [`supabase/004-pesanan.sql`](supabase/004-pesanan.sql). Jangan menjalankan ulang file yang lebih lama setelah yang lebih baru.
+lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql), lalu [`supabase/004-pesanan.sql`](supabase/004-pesanan.sql), lalu [`supabase/005-keuangan.sql`](supabase/005-keuangan.sql). Jangan menjalankan ulang file yang lebih lama setelah yang lebih baru.
 
 - Modal, biaya tambahan, pemasok, SKU, stok, dan riwayat hanya bisa dibaca akun admin.
 - Stok hanya berubah lewat riwayat (stok masuk, rusak, koreksi, dipesan, nota). Riwayat tidak bisa diubah atau dihapus.
@@ -69,6 +69,15 @@ qty × harga nota − porsi diskon − qty × modal atau biaya produksi saat dic
 - **Pengaturan → Katalog publik**: menampilkan atau menyembunyikan produk, dan memberi harga diskon dengan tanggal berakhir opsional.
   Diskon hanya untuk satuan dasar dan harus di bawah harga jual (dijaga database).
 - File desain pelanggan disimpan di bucket privat `order-files`.
+
+## Keuangan
+
+- **Laba bersih** = omzet − modal barang terjual − biaya produksi tambahan − biaya operasional − ongkir pembelian − barang rusak − pengeluaran lain + pendapatan lain.
+  Pembelian stok, modal pemilik, dan uang yang diambil pemilik tampil terpisah karena bukan biaya atau pendapatan.
+- Omzet dan laba kotor memakai sumber yang sama dengan Analisis. Penjualan yang modalnya belum diisi tidak dihitung labanya dan disebutkan jumlahnya.
+- **Buku kas** membaca pembayaran pesanan, nota, dan supplier langsung dari catatannya, ditambah catatan manual (`cash_entries`). Tidak ada yang disalin.
+- Catatan uang tidak bisa dihapus, hanya dibatalkan dengan alasan.
+- Uang nota masuk kas saat nota dicatat ke stok. Nota yang tidak punya barang tertaut ke produk belum ikut dihitung.
 
 ## Pasang Nota di HP
 

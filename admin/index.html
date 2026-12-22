@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/bp.css">
-<link rel="stylesheet" href="stok.css?v=4">
+<link rel="stylesheet" href="stok.css?v=5">
 <style>
 .topbar{padding:4px 4px 0}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:4px 9px;margin-left:2px}
@@ -94,7 +94,7 @@ a.mod:hover{border-color:var(--ink)}
 <header class="topbar">
   <a class="pill-box brandbox brand" href="./"><img src="../assets/mark.png" alt=""><b>beroprint</b><span class="tag">Admin</span></a>
   <nav class="pill-box seg admin-nav" id="adminNav" aria-label="Menu admin" hidden>
-    <a href="./" aria-current="page">Admin</a><a href="../nota/">Nota &amp; Kalkulator</a><a href="../" target="_blank" rel="noopener">Katalog publik</a>
+    <a href="./" aria-current="page">Admin</a><a href="../" target="_blank" rel="noopener">Katalog publik</a>
   </nav>
   <div class="who" id="who" hidden>
     <div class="pill-box"><span id="whoEmail"></span>
@@ -166,9 +166,8 @@ a.mod:hover{border-color:var(--ink)}
 
   <!-- Dasbor admin: Ringkasan, Produk & stok, Riwayat stok, Impor -->
   <section id="vDash" hidden>
-    <nav class="pill-box seg subnav" aria-label="Bagian admin">
-      <a href="#ringkasan" data-v="home">Ringkasan</a><a href="#analisis" data-v="ana">Analisis</a><a href="#pesanan" data-v="ord">Pesanan</a><a href="#pelanggan" data-v="cust">Pelanggan</a><a href="#produk" data-v="prod">Produk &amp; stok</a><a href="#pembelian" data-v="buy">Pembelian</a><a href="#riwayat" data-v="log">Riwayat stok</a><a href="#laporan" data-v="rep">Laporan</a><a href="#impor" data-v="imp">Impor data</a><a href="#pengaturan" data-v="set">Pengaturan</a>
-    </nav>
+    <nav class="pill-box seg subnav" aria-label="Bagian admin"></nav>
+    <script src="../assets/menu.js?v=5"></script><script>document.querySelector(".subnav").innerHTML = BPMenu("admin")</script>
     <div id="dbErr" class="msg err" role="alert" hidden></div>
 
     <!-- Ringkasan -->
@@ -177,9 +176,12 @@ a.mod:hover{border-color:var(--ink)}
         <div><h1 id="greet">Halo, Admin</h1><p id="today">Pantau produk, stok, dan laba.</p></div>
         <div class="acts"><a class="btn btn-ink" href="#pesanan" data-onew="1">Pesanan baru</a><a class="btn btn-ghost" href="#produk" data-new="1">Tambah produk</a><a class="btn btn-ghost" href="../nota/">Buat nota</a></div>
       </div>
+      <div class="kpis hari" id="hrK"></div>
       <div class="panel jenis atas"><div class="phead"><h2>Pesanan</h2></div><div class="jcards" id="ordRows"></div></div>
+      <div class="row dua hrow"><div class="panel"><div class="phead"><h2>Grafik penjualan</h2><span class="count" id="hrT" aria-live="polite"></span></div><div class="graf" id="hrG"></div></div>
+        <div class="panel"><div class="phead"><h2>Produk terlaris</h2><span class="count">30 hari</span></div><ol class="rank" id="hrP"></ol></div></div>
       <div class="kpis">
-        <div class="stat accent kpi">
+        <div class="stat kpi">
           <header>Nilai persediaan <span class="tagx">modal</span></header>
           <b id="kInv">–</b><small id="kInvS">&nbsp;</small>
           <details><summary>Cara hitung</summary><p>Jumlah dari stok fisik × (modal per unit + biaya tambahan per unit), untuk produk aktif yang dilacak stoknya dan sudah ada modalnya. Memakai modal terkini yang Anda isi, bukan harga beli lama.</p></details>
@@ -304,6 +306,18 @@ a.mod:hover{border-color:var(--ink)}
       </div>
     </div>
 
+    <!-- Keuangan -->
+    <div id="sKeu" class="sub" hidden>
+      <div class="hello"><div><h1>Keuangan</h1><p>Uang masuk, uang keluar, dan laba yang sebenarnya.</p></div>
+        <div class="acts"><button class="btn btn-ink" type="button" id="btnKas">Catat uang</button><button class="btn btn-ghost" type="button" id="keCsv">Unduh CSV</button></div></div>
+      <div id="keErr" class="msg err" role="alert" hidden></div>
+      <div class="kebar"><div class="pill-box seg rseg" id="keTabs" role="group" aria-label="Bagian keuangan"></div>
+        <div class="acts anav" id="kePer"><div class="pill-box seg" id="keMode" role="group" aria-label="Periode"><button type="button" data-m="bulan">Bulanan</button><button type="button" data-m="tahun">Tahunan</button></div>
+          <div class="pill-box per"><button class="icon-btn" type="button" id="kePrev" aria-label="Periode sebelumnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b id="keP" aria-live="polite"></b><button class="icon-btn" type="button" id="keNext" aria-label="Periode berikutnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div>
+      <div class="kpis" id="keK"></div>
+      <div id="keB"></div>
+    </div>
+
     <!-- Laporan satuan -->
     <div id="sRep" class="sub" hidden>
       <div class="hello"><div><h1>Laporan satuan</h1><p>Pembelian, penjualan, stok, dan perubahan harga menurut satuan.</p></div><div class="acts"><button class="btn btn-ghost" type="button" id="rCsv">Unduh CSV</button></div></div>
@@ -349,7 +363,7 @@ a.mod:hover{border-color:var(--ink)}
         <div class="panel"><div class="phead"><h2>Supplier</h2><button class="btn btn-ghost sm" type="button" id="btnSup">Tambah supplier</button></div><ul class="setl" id="supRows"></ul></div>
         <div class="panel bk"><h2>Backup data</h2>
           <p class="muted small">Mengunduh produk, modal, stok, pesanan, pembayaran, pelanggan, pembelian, dan riwayat sebagai satu file. Isinya rahasia usaha, jadi simpan di tempat pribadi.</p>
-          <p class="muted small">Foto produk dan file desain tidak ikut. Riwayat nota di HP atau laptop diunduh terpisah dari halaman Nota, tombol Riwayat.</p>
+          <p class="muted small">Foto produk dan file desain tidak ikut. Riwayat nota yang sudah tersinkron ikut di dalamnya.</p>
           <div id="bkMsg" class="msg" role="status" hidden></div>
           <div class="acts-row"><button class="btn btn-ink" type="button" id="btnBk">Unduh backup</button><span class="muted small" id="bkLast"></span></div></div>
       </div>
@@ -371,11 +385,12 @@ a.mod:hover{border-color:var(--ink)}
   <div id="dkM" class="msg err" role="alert" hidden></div><div class="acts-row"><button class="btn btn-ink" type="submit">Simpan diskon</button><button class="btn btn-ghost" type="button" id="dkOff">Hentikan diskon</button><button class="btn btn-ghost" type="button" id="dkX">Tutup</button></div></form></dialog>
 <script src="../config.js"></script>
 <script src="../vendor/supabase-2.120.1.js"></script>
-<script src="stok.js?v=4"></script>
-<script src="pesanan.js?v=4"></script>
-<script src="laporan.js?v=4"></script>
-<script src="analisis.js?v=4"></script>
-<script src="katalog.js?v=4"></script>
+<script src="stok.js?v=5"></script>
+<script src="pesanan.js?v=5"></script>
+<script src="laporan.js?v=5"></script>
+<script src="analisis.js?v=5"></script>
+<script src="keuangan.js?v=5"></script>
+<script src="katalog.js?v=5"></script>
 <script>
 (function(){
   const C = window.BP_CONFIG || {};
@@ -443,7 +458,10 @@ a.mod:hover{border-color:var(--ink)}
     const { data } = await sb.auth.getSession();
     route(data.session);
   };
-  window.bpLogout = async () => { await sb.auth.signOut(); location.reload(); };
+  // Nota yang berasal dari perangkat lain dihapus dari browser ini saat keluar; salinannya tetap di akun
+  const bersihNota = () => new Promise(ok => { const r = indexedDB.open('beroprint-nota'); r.onerror = r.onblocked = () => ok(); r.onupgradeneeded = () => r.transaction.abort();
+    r.onsuccess = () => { try { const t = r.result.transaction('nota', 'readwrite'), s = t.objectStore('nota'); s.getAll().onsuccess = e => e.target.result.forEach(x => { if (x.luar && x.upd === x.sync) s.delete(x.rid); }); t.oncomplete = t.onabort = () => { r.result.close(); localStorage.removeItem('bp_nota_tarik'); ok(); }; } catch (_){ ok(); } }; });
+  window.bpLogout = async () => { try { await bersihNota(); } catch (_){} await sb.auth.signOut(); location.reload(); };
   $('#logout').onclick = window.bpLogout;
 
   async function route(session){

@@ -183,13 +183,23 @@ body>.cmyk{display:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 input,select,textarea{border-radius:12px}
 .x{border-radius:12px}
+.bpadm{max-width:1208px;margin:12px auto 0;display:flex;gap:4px;background:var(--panel);border-radius:99px;padding:6px;overflow-x:auto;scrollbar-width:none;width:calc(100% - 32px)}
+.bpadm a{flex:none;min-height:40px;padding:0 18px;border-radius:99px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap}.bpadm a:hover{color:var(--ink)}
+.bpadm a[aria-current],.bpadm a[aria-current]:hover{background:var(--ink);color:var(--panel)}
+.adm .bpnav,.adm .tabs{display:none}.bpsync{font-size:13px;font-weight:600;color:var(--mut);background:var(--panel);border-radius:99px;padding:8px 14px}.bpsync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f8a4c;margin-right:8px}.bpsync.tunda::before{background:#b26a00}
+.adm .bpbrand::after{content:"Admin";font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--panel);border-radius:99px;padding:4px 9px}
+@media(max-width:640px){.bpadm a{min-height:44px;padding:0 14px}}
 </style>
 </head>
 <body>
 <div class="cmyk"><i></i><i></i><i></i><i></i></div>
-<div class="bpbar"><a class="bpbrand" href="../" aria-label="BeroPrint, katalog"><img src="../assets/mark.png" alt=""><b>beroprint</b></a><nav class="bpnav" aria-label="Pindah halaman"><a href="../admin/">Admin</a><a href="../" target="_blank" rel="noopener">Katalog</a></nav></div>
+<div class="bpbar" id="bpBar"><a class="bpbrand" href="../" aria-label="BeroPrint, katalog"><img src="../assets/mark.png" alt=""><b>beroprint</b></a><nav class="bpnav" aria-label="Pindah halaman"><a href="../admin/">Admin</a><a href="../" target="_blank" rel="noopener">Katalog</a></nav><span class="bpsync" id="bpSync" role="status" hidden></span></div>
+<nav class="bpadm" id="bpAdm" aria-label="Bagian admin" hidden></nav>
+<script src="../assets/menu.js"></script>
+<script>/* Sedang masuk sebagai admin di browser ini: tampilkan menu admin, jadi nota terasa satu aplikasi */
+try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){document.body.classList.add('adm');const n=document.getElementById('bpAdm');n.hidden=false;n.innerHTML=BPMenu('nota')}}catch(e){}</script>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (10) · nota dari pesanan, riwayat nota di perangkat</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (11) · satu dengan admin, riwayat tersinkron</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -3193,7 +3203,7 @@ function render(){
 function waText(c){let t='*NOTA '+S.name+'*\nNo: '+O.no+'\nTanggal: '+fmtDate(O.tgl)+'\nKepada: '+(O.cust||'-')+'\n\n';
  O.items.filter(i=>i[0]).forEach((i,k)=>{t+=(k+1)+'. '+i[0]+'\n   '+qtx(i[1])+(i[5]?' '+i[5]:'')+' x '+rp(num(i[2]))+' = '+rp(amt(i))+'\n'});
  if(c.disc)t+='\nDiskon: -'+rp(c.disc);t+='\n*Total: '+rp(c.tot)+'*\nDP: '+(c.dp?rp(c.dp):'-')+'\n'+(c.pel?'Pelunasan: '+rp(c.pel)+'\n':'')+(c.kb?'Kembalian: '+rp(c.kb)+'\n':'')+(c.lun?'Status: *LUNAS* ✅':'*Belum bayar: '+rp(c.bb)+'*')+'\n\nTransfer: '+S.bank+' '+S.rek+' a.n. '+S.an+'\nTerima kasih 🙏';return t}
-function saveO(){delete O.contoh;ls.set('bp_order',O);window.dispatchEvent(new Event('bp-nota-simpan'))}function saveS(){ls.set('bp_set',S)}
+function saveO(){delete O.contoh;ls.set('bp_order',O);window.dispatchEvent(new Event('bp-nota-simpan'))}function saveS(){ls.set('bp_set',S);window.dispatchEvent(new Event('bp-set-simpan'))}
 const kosong=()=>({no:nextNo(),tgl:today(),cust:'',custWa:'',items:[['',1,0]],disc:0,dp:0,lunas:false});
 const naik=()=>ls.set('bp_cnt',(ls.get('bp_cnt')||0)+1);
 // Ganti nota yang sedang dibuka, lalu segarkan seluruh form
@@ -3286,7 +3296,7 @@ $('bWaImg').addEventListener('click',async()=>{toast('Menyiapkan gambar nota…'
 const KDP={name:'Brosur A5 art paper 150gr',p:1,l:1,q:100,b:600,t:400,f:0,o:0,w:5,mg:40,r:'100'},KDM={name:'Spanduk flexi 280gr',p:3,l:1,q:1,b:9000,t:6000,f:5000,o:0,w:3,mg:50,r:'1000'};
 let KS=ls.get('bp_calc2')||{m2:false,P:Object.assign({},KDP),M:Object.assign({},KDM)};
 let K;function kcur(){K=KS.m2?KS.M:KS.P;K.m2=KS.m2}kcur();
-const ksave=()=>ls.set('bp_calc2',KS);
+const ksave=()=>{ls.set('bp_calc2',KS);window.dispatchEvent(new Event('bp-set-simpan'))};
 const KF={kName:'name',kP:'p',kL:'l',kQ:'q',kB:'b',kT:'t',kF:'f',kO:'o',kW:'w',kM:'mg',kR:'r'};
 function kcalc(){const q=Math.max(1,num(K.q)),area=K.m2?num(K.p)*num(K.l):1;const per=(num(K.b)+num(K.t))*area*(1+num(K.w)/100)+num(K.f)+num(K.o)/q;const r=+K.r||1;const unit=Math.ceil(per*(1+num(K.mg)/100)/r)*r;return{q,area,per,unit,hppT:per*q,jual:unit*q,laba:(unit-per)*q}}
 function krender(){const c=kcalc();$('calcView').classList.toggle('m2',K.m2);$('kmP').setAttribute('aria-pressed',!K.m2);$('kmM').setAttribute('aria-pressed',K.m2);
@@ -3308,7 +3318,7 @@ $('kReset').addEventListener('click',()=>{Object.assign(K,{name:'',q:1,b:0,t:0,f
 $('kToNota').addEventListener('click',()=>{const c=kcalc();if(O.items.length>=10){toast('Nota sudah 10 barang');return}
  let nm=K.name||'Barang';if(K.m2)nm+=' '+String(+num(K.p)).replace('.',',')+'×'+String(+num(K.l)).replace('.',',')+' m';
  O.items=O.items.filter(i=>i[0]||num(i[2]));O.items.push([nm,c.q,c.unit,Math.round(c.per),null,K.m2?'Lembar':null]);saveO();itemsUI();render();nLaba();toast('Masuk ke nota: '+nm)});
-function tab(k){$('tabN').setAttribute('aria-selected',!k);$('tabK').setAttribute('aria-selected',k);$('notaView').hidden=k;$('calcView').hidden=!k;$('topActs').style.display=k?'none':'';if(k)krender();else fit();try{history.replaceState(null,'',k?'#kalkulator':'#nota')}catch(e){}}
+function tab(k){$('tabN').setAttribute('aria-selected',!k);$('tabK').setAttribute('aria-selected',k);$('notaView').hidden=k;$('calcView').hidden=!k;$('topActs').style.display=k?'none':'';if(k)krender();else fit();try{history.replaceState(null,'',k?'#kalkulator':'#nota')}catch(e){}window.dispatchEvent(new Event('bp-tab'))}
 $('tabN').addEventListener('click',()=>tab(false));$('tabK').addEventListener('click',()=>tab(true));
 const KEYS=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','000',',','='];
 $('keys').innerHTML=KEYS.map(k=>'<button type="button" class="'+(k==='='?'eq':/[÷×−+()C]/.test(k)?'op':'')+'">'+k+'</button>').join('');
@@ -3316,6 +3326,8 @@ let cx='';function cshow(){$('cDisp').value=(cx||'0').replace(/\d+/g,(m,o,str)=>
 $('keys').addEventListener('click',e=>{const k=e.target.closest('button')?.textContent;if(!k)return;
  if(k==='C')cx='';else if(k==='='){try{const ex=cx.replace(/,/g,'.').replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');if(!/^[\d.+\-*/() ]+$/.test(ex))throw 0;const v=Function('return ('+ex+')')();cx=Number.isFinite(v)?String(Math.round(v*100)/100).replace('.',','):''}catch(_){cx='';toast('Hitungan tidak valid')}}else cx+=k;cshow()});
 kfill();cshow();if(location.hash==='#kalkulator')tab(true);
+window.BPNota.kalk=v=>{if(v&&v.P&&v.M){KS=v;kcur();ls.set('bp_calc2',KS);kfill();krender()}return KS};
+window.addEventListener('hashchange',()=>{if(/^#(nota|kalkulator)$/.test(location.hash))tab(location.hash==='#kalkulator')});
 
 prev();itemsUI();render();document.fonts&&document.fonts.ready.then(fit);
 }
@@ -3324,6 +3336,7 @@ prev();itemsUI();render();document.fonts&&document.fonts.ready.then(fit);
 <script src="../vendor/supabase-2.120.1.js"></script>
 <script src="riwayat-nota.js"></script>
 <script src="stok-nota.js"></script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}</script>
+<script>(function(){const n=document.getElementById('bpAdm');const f=()=>{const k=location.hash==='#kalkulator'?'#kalkulator':'#nota';n.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===k){a.setAttribute('aria-current','page');n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}else a.removeAttribute('aria-current')})};f();window.addEventListener('bp-tab',f)})();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}</script>
 </body>
 </html>

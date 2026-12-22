@@ -108,7 +108,7 @@
   }
   function pindah(n){ sel = null; if (mode === 'bulan') y += n; else { const d = new Date(y, m + n, 1); y = d.getFullYear(); m = d.getMonth(); } load(); }
 
-  window.BPAnalisis = {
+  window.BPAnalisis = {ringkas, langkah,
     show(k){ if (k === 'analisis') load(); },
     bind(){
       const d = new Date(); y = d.getFullYear(); m = d.getMonth();

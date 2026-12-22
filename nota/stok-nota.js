@@ -32,7 +32,7 @@
     const O = N.o();
     const sub = O.items.reduce((s, i) => s + Math.round(num(i[1]) * num(i[2])), 0), disc = Math.min(num(O.disc), sub), tot = sub - disc;
     const dp = num(O.dp), pel = O.lunas ? Math.max(0, tot - dp) : 0, bb = Math.max(0, tot - dp - pel);
-    return {sub: Math.round(sub), disc: Math.round(disc), tot: Math.round(tot), st: tot > 0 && bb === 0 ? 'LUNAS' : dp > 0 ? 'DP' : 'BELUM BAYAR'};
+    return {sub: Math.round(sub), disc: Math.round(disc), tot: Math.round(tot), paid: Math.round(Math.min(tot, dp + pel)), st: tot > 0 && bb === 0 ? 'LUNAS' : dp > 0 ? 'DP' : 'BELUM BAYAR'};
   }
   const pLabel = p => p.name + (p.variant ? ' · ' + p.variant : '') + (p.sku ? ' (' + p.sku + ')' : '');
 
@@ -42,7 +42,7 @@
     if (O.pesanan){ box.innerHTML = '<h2>Stok <span class="bps-tag">Admin</span></h2><p class="bps-st ok">Nota ini dibuat dari pesanan <b>' + esc(O.pesanan.no) + '</b>. Stok dan pembayarannya diatur di <a href="../admin/#pesanan">halaman Pesanan</a>, jadi tidak perlu dicatat lagi di sini.</p>'; return; }
     const rows = O.items.map((i, k) => ({i, k})).filter(x => x.i[0] || num(x.i[2]));
     const post = O.stok || null; // {key, at, sig}
-    const cur = lines(), changed = post && post.sig !== sig(cur);
+    const cur = lines(), changed = post && (post.sig !== sig(cur) || post.pay !== totals().paid || post.tot !== totals().tot);
     const voided = server && server.voided_at;
     let st;
     if (!post || voided) st = '<p class="bps-st"><b>Belum dicatat ke stok.</b> ' + (voided ? 'Catatan sebelumnya sudah dibatalkan. ' : '') + 'Stok tidak berubah sampai Anda menekan "Catat ke stok".</p>';
@@ -62,6 +62,7 @@
         }).join('') + '</div>' : '<p class="hint">Nota masih kosong.</p>')
       + (canAuto ? '<button class="btn" type="button" id="bpsAuto">Tautkan yang namanya sama persis</button>' : '')
       + st
+      + '<div class="bps-bayar"><span>Uang diterima <b>' + rp(totals().paid) + '</b> dari ' + rp(totals().tot) + '</span><label>Lewat <select id="bpsMet"><option value="tunai">Tunai</option><option value="transfer"' + (O.metode === 'transfer' ? ' selected' : '') + '>Transfer</option></select></label></div>'
       + '<div id="bpsMsg" class="bps-msg" role="alert" hidden></div>'
       + '<div class="bps-acts"><button class="btn pri" type="button" id="bpsPost"' + (cur.length && !busy ? '' : ' disabled') + '>' + (post && !voided && changed ? 'Perbarui catatan stok' : 'Catat ke stok') + '</button>'
       + (post && !voided ? '<button class="btn" type="button" id="bpsVoid"' + (busy ? ' disabled' : '') + '>Batalkan catatan stok</button>' : '') + '</div>'
@@ -69,6 +70,7 @@
     box.querySelectorAll('select[data-k]').forEach(s => s.onchange = () => { const O = N.o(); const it = O.items[+s.dataset.k]; if (!it) return;
       taut(it, s.value); N.save(); N.refresh(); render(); });
     if ($('bpsAuto')) $('bpsAuto').onclick = () => { const O = N.o(); O.items.forEach(it => { const id = lowName[String(it[0] || '').trim().toLowerCase()]; if (!it[4] && id) taut(it, id); }); N.save(); N.refresh(); render(); };
+    $('bpsMet').onchange = e => { N.o().metode = e.target.value; N.save(); };
     if ($('bpsPost')) $('bpsPost').onclick = () => post_(false);
     if ($('bpsVoid')) $('bpsVoid').onclick = void_;
   }
@@ -89,7 +91,9 @@
     const O = N.o(), ls = lines();
     if (!ls.length || O.pesanan) return;
     if (!allowNeg && !confirm('Catat nota ' + O.no + ' ke stok?\n\n' + ls.map(l => '• ' + l.name + ': −' + qf(l.qty * l.factor) + ' ' + (byId[l.product_id].unit || 'pcs') + (l.factor !== 1 ? ' (' + qf(l.qty) + ' ' + l.unit + ')' : '')).join('\n') + '\n\nAman ditekan ulang: stok hanya berkurang sekali untuk nota ini.')) return;
-    if (!O.stok || !O.stok.key){ O.stok = {key: uuid(), at: null, sig: null}; N.save(); }
+    // Kunci stok = kunci nota, jadi nota yang sama dari dua perangkat tetap tercatat sekali
+    if (!O.rid && window.BPRiwayat) await window.BPRiwayat.flush();
+    if (!O.stok || !O.stok.key){ O.stok = {key: O.rid || uuid(), at: null, sig: null}; N.save(); }
     const t = totals();
     busy = true; render();
     const r = await sb.rpc('post_nota_sale', {p_key: O.stok.key, p_no: String(O.no || ''), p_date: O.tgl || new Date().toISOString().slice(0, 10),
@@ -107,9 +111,12 @@
         msg('Isi ' + (d ? d.unit : 'satuan') + ' sudah diubah di admin. Jumlah stok di atas sudah disesuaikan. Periksa, lalu tekan lagi.'); return; }
       msg('Belum tercatat: ' + (r.error.message || 'koneksi bermasalah') + '. Nota tetap aman; coba lagi saat internet stabil.'); return;
     }
-    O.stok.at = new Date().toISOString(); O.stok.sig = sig(ls); N.save();
+    // Uangnya: kirim jumlah total yang sudah diterima, server hanya mencatat selisihnya
+    const u = await sb.rpc('set_nota_paid', {p_key: O.stok.key, p_paid: t.paid, p_method: O.metode === 'transfer' ? 'transfer' : 'tunai', p_date: hariIni()});
+    O.stok.at = new Date().toISOString(); O.stok.sig = sig(ls); if (!u.error){ O.stok.pay = t.paid; O.stok.tot = t.tot; } N.save();
     server = {voided_at: null};
     await loadProducts(); render();
+    if (u.error) return msg('Stok sudah tercatat, tetapi uangnya belum. Tekan "Perbarui catatan stok" saat internet stabil; stok tidak akan berkurang lagi.');
     const s = r.data && r.data.status;
     msg(s === 'sama' ? 'Sudah tercatat sebelumnya, stok tidak dikurangi lagi.' : s === 'diperbarui' ? 'Catatan stok diperbarui mengikuti nota.' : 'Tercatat. Stok sudah dikurangi.', true);
   }
@@ -150,9 +157,11 @@
   async function start(){
     sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
     const { data } = await sb.auth.getSession();
-    if (!data || !data.session) return;
+    if (!data || !data.session){ document.body.classList.remove('adm'); if ($('bpAdm')) $('bpAdm').hidden = true; return; }
     const ad = await sb.rpc('is_admin');
-    if (ad.error || !ad.data) return;
+    if (ad.error) return;
+    if (!ad.data){ document.body.classList.remove('adm'); $('bpAdm').hidden = true; return; }
+    window.BPSb = sb; window.dispatchEvent(new Event('bp-admin-siap'));
     if (!(await loadProducts())) return;
     await checkServer();
     const css = document.createElement('style');
@@ -164,6 +173,7 @@
       + '#bpStok .bps-st{font-size:14px;border-radius:12px;padding:10px 12px;background:#efeff0;margin:12px 0 10px}'
       + '#bpStok .bps-st.ok{background:#e5f4ea;color:#14532d}#bpStok .bps-st.warn{background:#fbf0dc;color:#6b4000}'
       + '#bpStok .bps-msg{font-size:14px;border-radius:12px;padding:10px 12px;background:#fdecea;color:#8a1c0c;margin-bottom:10px}#bpStok .bps-msg.ok{background:#e5f4ea;color:#14532d}'
+      + '#bpStok .bps-bayar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin:0 0 10px}#bpStok .bps-bayar label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}#bpStok .bps-bayar select{width:auto}'
       + '#bpStok .bps-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}'
       + '@media(max-width:560px){#bpStok .bps-row{grid-template-columns:1fr}}';
     document.head.appendChild(css);
@@ -177,7 +187,7 @@
     ['items','chips'].forEach(id => $(id) && $(id).addEventListener('input', later));
     document.addEventListener('click', e => { if (e.target.closest('#items .x, #chips .chip, #kToNota')) setTimeout(render, 60); });
     window.addEventListener('bp-nota-ganti', async () => { server = null; render(); const id = N.o(); await checkServer(); if (N.o() === id) render(); });
-    if ($('fDisc')) $('fDisc').addEventListener('input', later);
+    ['fDisc','fDp','fLunas'].forEach(id => { if ($(id)) ['input','change'].forEach(v => $(id).addEventListener(v, later)); });
   }
   start().catch(() => {});
 })();
