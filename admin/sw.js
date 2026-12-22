@@ -1,7 +1,7 @@
 /* Admin BeroPrint: berkas aplikasi disimpan supaya halaman terbuka lagi tanpa internet.
    Data usaha TIDAK lewat sini (ada di IndexedDB, lihat assets/luring.js). */
-const V = 'beroprint-admin-v1';
-const FILES = ['./', './manifest.webmanifest', './stok.css?v=7', './stok.js?v=7', './pesanan.js?v=7', './laporan.js?v=7', './analisis.js?v=7', './keuangan.js?v=7', './katalog.js?v=7',
+const V = 'beroprint-admin-v2';
+const FILES = ['./', './manifest.webmanifest', './stok.css?v=8', './stok.js?v=8', './pesanan.js?v=8', './laporan.js?v=8', './analisis.js?v=8', './keuangan.js?v=8', './katalog.js?v=8',
   '../assets/bp.css', '../assets/menu.js', '../assets/mark.png', '../assets/luring.js', '../assets/luring-panel.js', '../config.js', '../vendor/supabase-2.120.1.js', '../icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('beroprint-admin-') && x !== V).map(x => caches.delete(x))))); self.clients.claim(); });

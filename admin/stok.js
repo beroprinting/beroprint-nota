@@ -638,7 +638,7 @@
         + '<td>' + (m.nota_no ? '<span class="pill blue">' + asal(m) + ' ' + esc(m.nota_no) + '</span> ' : '') + esc(m.reason || '') + '</td></tr>';
     }).join('') : '<tr><td colspan="6" class="empty"><b>Belum ada entri</b>' + (logRows.length ? 'Ubah pencarian atau filter.' : 'Riwayat terisi saat Anda mencatat stok masuk, koreksi, atau nota.') + '</td></tr>';
   }
-  function csvCell(v){ v = String(v ?? ''); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csvCell(v){ v = String(v ?? ''); if (/^[=+\-@\t]/.test(v) && isNaN(v)) v = "'" + v; /* teks yang mirip rumus tidak dijalankan Excel */ return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function download(name, text, type){
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([type ? text : '\ufeff' + text], {type: type || 'text/csv;charset=utf-8'}));
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -831,7 +831,11 @@
   async function backup(){
     const b = $('#btnBk'), m = $('#bkMsg'); b.disabled = true; m.hidden = true; b.textContent = 'Menyiapkan…';
     const out = {app: 'beroprint-admin', versi: 1, skema: '005', dibuat: new Date().toISOString(), tabel: {}}; let err = null;
-    for (const t in BACKUP){ const r = await fetchAll(() => sb.from(t).select('*').order(BACKUP[t][0])); if (r.error){ err = t + ': ' + r.error.message; break; } out.tabel[t] = r.data; }
+    // Backup harus dari server, bukan dari salinan di perangkat yang belum lengkap
+    await window.BPLuring.sinkron(); const lokal = () => { const s = window.BPLuring.status(); return s.putus || s.tunggu; };
+    if (lokal()) err = 'perlu internet dan semua catatan sudah terkirim';
+    else for (const t in BACKUP){ const r = await fetchAll(() => sb.from(t).select('*').order(BACKUP[t][0])); if (r.error){ err = t + ': ' + r.error.message; break; } out.tabel[t] = r.data; }
+    if (!err && lokal()) err = 'koneksi terputus di tengah jalan';
     b.disabled = false; b.textContent = 'Unduh backup';
     if (err){ m.className = 'msg err'; m.textContent = 'Backup belum dibuat karena ada data yang gagal dibaca (' + err + ').'; m.hidden = false; return; }
     download('backup-beroprint-' + isoDate(Date.now()) + '.json', JSON.stringify(out), 'application/json');
