@@ -6,7 +6,7 @@ Web BeroPrint dengan tiga bagian:
 |---|---|---|
 | `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, ketersediaan, tombol pesan via WhatsApp/Shopee. |
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
-| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (8)), bisa dipasang di HP dan jalan tanpa internet. |
+| `/nota/` | Pemilik | Aplikasi Nota & Kalkulator BeroPrint (versi 22 Des 2026 (9)), bisa dipasang di HP dan jalan tanpa internet. |
 
 Alamat situs: https://beroprinting.github.io/beroprint-nota/
 
@@ -20,7 +20,8 @@ Pratinjau katalog dengan produk contoh: buka `/?demo=1`.
   sedangkan `product_private` dan `stock_movements` hanya bisa dibaca dan diubah oleh akun di tabel `admins`.
 - `config.js` hanya berisi URL Supabase dan *anon/publishable key*, yang memang aman untuk browser.
   Jangan pernah menaruh *service_role key* atau password di repo.
-- Data nota (pengaturan usaha, nomor nota, kalkulator) tetap tersimpan di browser perangkat masing-masing.
+- Data nota (riwayat nota, pengaturan usaha, nomor nota, kalkulator) tersimpan di browser perangkat masing-masing.
+  Cadangkan lewat halaman Nota → **Riwayat** → **Unduh cadangan**.
 
 ## Supabase
 
@@ -32,17 +33,22 @@ Mendaftarkan admin (sekali saja):
 2. **SQL Editor**, jalankan (ganti emailnya):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL_ANDA';`
 
-Bila skema diubah, jalankan ulang `supabase/schema.sql` di SQL Editor (aman dijalankan berulang).
+Perubahan skema berikutnya dibuat sebagai file migrasi bernomor. Jangan menjalankan ulang `schema.sql` di database yang sudah terisi migrasi,
+karena fungsi lama akan menimpa yang baru.
 
 Catatan paket gratis: proyek dijeda bila tidak ada aktivitas sekitar satu minggu, dan bisa diaktifkan lagi dari dasbor Supabase.
 
 ## Produk & stok (admin)
 
-Menu di `/admin/`: **Ringkasan**, **Produk & stok**, **Riwayat stok**, **Impor data**. Butuh migrasi
-[`supabase/002-produk-stok.sql`](supabase/002-produk-stok.sql) (jalankan sekali di SQL Editor setelah `schema.sql`).
+Menu di `/admin/`: **Ringkasan**, **Produk & stok**, **Riwayat stok**, **Impor data**, **Pengaturan**. Butuh migrasi
+[`supabase/002-produk-stok.sql`](supabase/002-produk-stok.sql) (jalankan sekali di SQL Editor setelah `schema.sql`),
+lalu [`supabase/003-kategori-supplier.sql`](supabase/003-kategori-supplier.sql). Jangan menjalankan ulang file yang lebih lama setelah yang lebih baru.
 
 - Modal, biaya tambahan, pemasok, SKU, stok, dan riwayat hanya bisa dibaca akun admin.
 - Stok hanya berubah lewat riwayat (stok masuk, rusak, koreksi, dipesan, nota). Riwayat tidak bisa diubah atau dihapus.
+- Jenis produk: barang dagangan, bahan baku, produk jadi, jasa cetak, custom. Bahan baku tidak pernah tampil di katalog.
+- Kategori, supplier, dan produk yang sudah punya riwayat tidak bisa dihapus, hanya dinonaktifkan atau diarsipkan.
+- **Pengaturan → Unduh backup** mengunduh semua tabel usaha sebagai satu file JSON (tanpa foto).
 - Modal kosong berarti "belum diisi" dan tidak dihitung di metrik.
 - Nota: bila perangkat sedang masuk sebagai admin, halaman nota menampilkan kartu **Stok** untuk menautkan barang ke produk
   dan tombol **Catat ke stok**. Setiap nota punya kunci unik, jadi stok hanya berkurang sekali walau tombol ditekan berulang.

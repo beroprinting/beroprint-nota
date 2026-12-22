@@ -28,7 +28,27 @@
   const dtstr = t => t ? new Date(t).toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
   const isoDate = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); };
 
-  let sb, P = [], sales90 = {}, realized = null, loaded = false;
+  const JENIS = {dagang:'Barang dagangan', bahan:'Bahan baku', jadi:'Produk jadi', jasa:'Jasa cetak', custom:'Produk custom'};
+  const UNIT = {percetakan:'Percetakan', atk:'ATK', custom:'Custom & merchandise'};
+  const OPSI = {ukuran:'Ukuran', bahan:'Bahan', finishing:'Finishing', warna:'Warna', variasi:'Variasi'};
+  // Isian mana yang tampil untuk tiap jenis produk
+  const JENIS_OPSI = {jasa:['ukuran','bahan','finishing'], custom:['variasi','ukuran','warna','bahan'], dagang:[], bahan:[], jadi:[]};
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+
+  let sb, P = [], K = [], SUP = [], sales90 = {}, realized = null, loaded = false;
+
+  // Supabase mengirim paling banyak 1.000 baris sekali minta; ambil halaman demi halaman.
+  // `make` harus mengembalikan query baru yang urutannya tetap.
+  const PAGE = 1000;
+  async function fetchAll(make){
+    const data = [];
+    for (let from = 0; ; from += PAGE){
+      const r = await make().range(from, from + PAGE - 1);
+      if (r.error) return {data: null, error: r.error};
+      data.push(...r.data);
+      if (r.data.length < PAGE) return {data, error: null};
+    }
+  }
 
   /* ================= Perhitungan (murni) ================= */
   function unitCostTotal(pv){ return pv && isNum(pv.unit_cost) ? Number(pv.unit_cost) + (Number(pv.extra_cost) || 0) : null; }
@@ -50,7 +70,7 @@
     else if (free <= min) stockState = 'menipis';
     let slow = null; // 'tidak_laku' | 'lambat' | null
     let cover = null;
-    if (track && p.status !== 'arsip' && stock > 0){
+    if (track && p.kind !== 'bahan' && p.status !== 'arsip' && stock > 0){ // bahan baku memang tidak dijual lewat nota
       if (sinceSale >= SLOW_NO_SALE_DAYS) slow = 'tidak_laku';
       else if (sold > 0){
         cover = stock / (sold / SLOW_WINDOW);
@@ -60,15 +80,16 @@
     return Object.assign(p, {_: {track, stock, reserved, free, min, cost, price, margin, sold, sinceSale, stockState, slow, cover, lastSale}});
   }
   function totals(list){
-    const t = {inv:0, sell:0, est:0, nCost:0, nTracked:0, nNoCost:0, nNoPrice:0};
+    const t = {inv:0, sell:0, est:0, nCost:0, nTracked:0, nNoCost:0, nNoPrice:0, nJual:0};
     list.forEach(p => {
       const x = p._; if (p.status === 'arsip' || !x.track) return;
       t.nTracked++;
       const st = Math.max(0, x.stock);
-      if (x.price === null) t.nNoPrice++; else t.sell += st * x.price;
+      const jual = p.kind !== 'bahan'; // bahan baku dihitung modalnya saja
+      if (jual){ t.nJual++; if (x.price === null) t.nNoPrice++; else t.sell += st * x.price; }
       if (x.cost === null){ t.nNoCost++; return; }
       t.nCost++; t.inv += st * x.cost;
-      if (x.price !== null) t.est += st * (x.price - x.cost);
+      if (jual && x.price !== null) t.est += st * (x.price - x.cost);
     });
     return t;
   }
@@ -92,28 +113,36 @@
     const err = $('#dbErr'); err.hidden = true;
     const since90 = new Date(Date.now() - SLOW_WINDOW * DAY).toISOString();
     const since30 = isoDate(Date.now() - 30 * DAY);
-    const [pr, pv, mv, ns] = await Promise.all([
-      sb.from('products').select('*').order('sort_order').order('name'),
-      sb.from('product_private').select('*'),
-      sb.from('stock_movements').select('product_id,kind,qty').in('kind', ['jual','batal_jual']).gte('happened_at', since90).limit(10000),
-      sb.from('nota_sales').select('nota_key,nota_no,nota_date,subtotal,discount,total').is('voided_at', null).gte('nota_date', since30).limit(2000)
+    const [pr, pv, mv, ns, kt, sp] = await Promise.all([
+      fetchAll(() => sb.from('products').select('*').order('sort_order').order('name').order('id')),
+      fetchAll(() => sb.from('product_private').select('*').order('product_id')),
+      fetchAll(() => sb.from('stock_movements').select('product_id,kind,qty').in('kind', ['jual','batal_jual']).gte('happened_at', since90).order('id')),
+      fetchAll(() => sb.from('nota_sales').select('nota_key,nota_no,nota_date,subtotal,discount,total').is('voided_at', null).gte('nota_date', since30).order('nota_key')),
+      fetchAll(() => sb.from('categories').select('*').order('sort_order').order('name').order('id')),
+      fetchAll(() => sb.from('suppliers').select('*').order('name').order('id'))
     ]);
-    const bad = [pr, pv, mv, ns].find(r => r.error);
+    const bad = [pr, pv, mv, ns, kt, sp].find(r => r.error);
     if (bad){
       const m = String(bad.error.message || '');
-      err.textContent = /nota_sales|reserved_qty|column|relation|schema cache/i.test(m)
-        ? 'Struktur database untuk Produk & Stok belum dipasang (migrasi 002). Daftar produk dasar tetap bisa dilihat, tetapi stok dan laba belum tersedia.'
+      err.textContent = /column|relation|schema cache|does not exist/i.test(m)
+        ? 'Struktur database belum lengkap (migrasi 002 atau 003 belum dijalankan). Sebagian data belum tersedia.'
         : 'Data belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.';
       err.hidden = false;
     }
+    K = kt.data || []; SUP = sp.data || [];
     const priv = {}; (pv.data || []).forEach(r => priv[r.product_id] = r);
     sales90 = {}; (mv.data || []).forEach(r => { sales90[r.product_id] = (sales90[r.product_id] || 0) - Number(r.qty); });
     P = (pr.data || []).map(p => enrich(Object.assign(p, {pv: priv[p.id] || null})));
     realized = null;
     if (!ns.error && ns.data && ns.data.length){
       const keys = ns.data.map(n => n.nota_key);
-      const ln = await sb.from('nota_sale_lines').select('nota_key,qty,unit_price,unit_cost').in('nota_key', keys).limit(10000);
-      if (!ln.error) realized = realizedProfit(ns.data, ln.data || []);
+      const lines = []; let gagal = false;
+      for (let i = 0; i < keys.length && !gagal; i += 100){ // daftar kunci dipecah supaya alamat permintaan tidak terlalu panjang
+        const part = keys.slice(i, i + 100);
+        const ln = await fetchAll(() => sb.from('nota_sale_lines').select('nota_key,qty,unit_price,unit_cost').in('nota_key', part).order('id'));
+        if (ln.error) gagal = true; else lines.push(...ln.data);
+      }
+      if (!gagal) realized = realizedProfit(ns.data, lines);
     } else if (!ns.error) realized = {profit:0, revenue:0, nLines:0, nNoCost:0, nNota:0};
     loaded = true;
     renderAll();
@@ -129,7 +158,7 @@
     const t = totals(act);
     const part2 = t.nNoCost ? t.nCost + ' dari ' + t.nTracked + ' produk berstok dihitung; ' + t.nNoCost + ' belum ada modal.' : t.nTracked ? 'Dari ' + t.nTracked + ' produk berstok.' : 'Belum ada produk berstok.';
     $('#kInv').textContent = t.nCost ? rp(t.inv) : '–'; $('#kInvS').textContent = part2;
-    $('#kSell').textContent = t.nTracked ? rp(t.sell) : '–'; $('#kSellS').textContent = !t.nTracked ? 'Belum ada produk berstok.' : t.nNoPrice ? 'Harga katalog × stok fisik; ' + t.nNoPrice + ' produk belum ada harga jual.' : 'Harga katalog × stok fisik.';
+    $('#kSell').textContent = t.nJual ? rp(t.sell) : '–'; $('#kSellS').textContent = !t.nJual ? 'Belum ada produk berstok.' : t.nNoPrice ? 'Harga katalog × stok fisik; ' + t.nNoPrice + ' produk belum ada harga jual.' : 'Harga katalog × stok fisik.';
     $('#kEst').textContent = t.nCost ? rp(t.est) : '–';
     $('#kEstS').textContent = t.nCost ? 'Perkiraan, belum dikurangi diskon dan biaya lain.' : 'Isi modal produk untuk melihat estimasi.';
     if (!realized){ $('#kReal').textContent = '–'; $('#kRealS').textContent = 'Belum tersedia.'; }
@@ -154,26 +183,45 @@
       : '<li class="none">' + (Object.keys(sales90).length ? 'Semua produk berstok masih bergerak.' : 'Belum ada data penjualan. Daftar ini terisi setelah nota dicatat ke stok.') + '</li>';
 
     const noCost = act.filter(p => p._.cost === null).length;
-    const noPhoto = act.filter(p => !p.photo_url).length;
+    const jual = act.filter(p => p.kind !== 'bahan'); // bahan baku tidak butuh foto, harga jual, atau katalog
+    const noPhoto = jual.filter(p => !p.photo_url).length;
+    const noCat = act.filter(p => !p.category_id).length;
     const noSku = act.filter(p => !p.sku).length;
-    const noPrice = act.filter(p => p._.price === null).length;
-    const hidden = act.filter(p => !p.published).length;
+    const noPrice = jual.filter(p => p._.price === null).length;
+    const hidden = jual.filter(p => !p.published).length;
     const it = (n, label, filter) => '<li><' + (filter ? 'a href="#produk" data-filter="' + filter + '"' : 'span') + ' class="drow"><span>' + label + '</span><b>' + n + '</b></' + (filter ? 'a' : 'span') + '></li>';
     $('#lData').innerHTML = act.length
-      ? it(act.length, 'Produk aktif') + it(hidden, 'Belum tampil di katalog') + it(noPrice, 'Belum ada harga jual') + it(noCost, 'Belum ada modal', 'nocost') + it(noPhoto, 'Belum ada foto') + it(noSku, 'Belum ada SKU')
+      ? it(act.length, 'Produk aktif') + it(hidden, 'Belum tampil di katalog') + it(noPrice, 'Belum ada harga jual') + it(noCost, 'Belum ada modal', 'nocost') + it(noPhoto, 'Belum ada foto') + it(noSku, 'Belum ada SKU') + it(noCat, 'Belum ada kategori')
       : '<li class="none">Belum ada produk. Tambah satu, atau gunakan <a href="#impor">Impor data</a>.</li>';
   }
 
+  // Stok barang dagangan, bahan baku, dan produk jadi dihitung terpisah
+  function renderJenis(){
+    $('#jenisRows').innerHTML = ['dagang','bahan','jadi'].map(k => {
+      const l = P.filter(p => p.status !== 'arsip' && p.kind === k && p._.track);
+      const t = totals(l), low = l.filter(p => p._.stockState === 'habis' || p._.stockState === 'menipis').length;
+      return '<button type="button" class="jcard" data-jenis="' + k + '"><span>' + JENIS[k] + '</span><b>' + (t.nCost ? rp(t.inv) : l.length ? 'Modal belum diisi' : '–') + '</b><small>'
+        + (l.length ? l.length + ' produk' + (low ? ' · <em>' + low + ' perlu restok</em>' : ' · stok aman') + (t.nNoCost && t.nCost ? ' · ' + t.nNoCost + ' tanpa modal' : '') : 'Belum ada produk') + '</small></button>';
+    }).join('');
+  }
+
   /* ================= Daftar produk ================= */
-  let filterStock = '';
+  // Pilihan kategori dikelompokkan per unit bisnis
+  function catOptions(sel, first, all){
+    const list = K.filter(c => all || c.active || c.id === sel);
+    return first + Object.keys(UNIT).map(u => { const l = list.filter(c => c.unit_biz === u);
+      return l.length || all ? '<optgroup label="' + UNIT[u] + '">' + (all ? '<option value="u:' + u + '"' + (sel === 'u:' + u ? ' selected' : '') + '>Semua ' + UNIT[u] + '</option>' : '')
+        + l.map(c => '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + (c.active ? '' : ' (nonaktif)') + '</option>').join('') + '</optgroup>' : ''; }).join('');
+  }
+  const catOf = p => K.find(c => c.id === p.category_id);
   function renderProd(){
     const q = $('#fq').value.trim().toLowerCase();
     const st = $('#fStatus').value, cat = $('#fCat').value, fs = $('#fStock').value;
-    const cats = [...new Set(P.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
-    const cur = $('#fCat').value;
-    $('#fCat').innerHTML = '<option value="">Semua kategori</option>' + cats.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+    $('#fCat').innerHTML = catOptions(cat, '<option value="">Semua kategori</option><option value="none"' + (cat === 'none' ? ' selected' : '') + '>Belum ada kategori</option>', true);
+    const jn = $('#fKind').value;
     const rows = P.filter(p => (!st || p.status === st)
-      && (!cat || p.category === cat)
+      && (!jn || p.kind === jn)
+      && (!cat || (cat === 'none' ? !p.category_id : cat.startsWith('u:') ? (catOf(p) || {}).unit_biz === cat.slice(2) : p.category_id === cat))
       && (!q || [p.name, p.sku, p.variant, p.category].join(' ').toLowerCase().includes(q))
       && (!fs || (fs === 'habis' && p._.stockState === 'habis') || (fs === 'menipis' && (p._.stockState === 'menipis' || p._.stockState === 'habis'))
               || (fs === 'nocost' && p._.cost === null) || (fs === 'slow' && p._.slow)));
@@ -191,13 +239,13 @@
         : x.slow ? '<span class="pill warn">' + (x.slow === 'tidak_laku' ? 'Tidak laku' : 'Lambat') + '</span>'
         : '<span class="pill ok">Aman</span>';
       return '<tr tabindex="0" data-open="' + p.id + '">'
-        + '<td><div class="pcell">' + img + '<div><b>' + esc(p.name) + '</b><span class="sub">' + esc([p.sku, p.variant, p.category].filter(Boolean).join(' · ') || '—') + '</span></div></div></td>'
-        + '<td class="num">' + (x.price === null ? '<span class="miss">Belum diisi</span>' : rp(x.price)) + '<span class="sub">per ' + esc(p.unit || 'pcs') + '</span></td>'
+        + '<td><div class="pcell">' + img + '<div><b>' + esc(p.name) + '</b><span class="sub">' + esc([JENIS[p.kind], p.category, p.variant, p.sku].filter(Boolean).join(' · ')) + '</span></div></div></td>'
+        + '<td class="num">' + (p.kind === 'bahan' ? 'Tidak dijual' : x.price === null ? '<span class="miss">Belum diisi</span>' : rp(x.price)) + '<span class="sub">per ' + esc(p.unit || 'pcs') + '</span></td>'
         + '<td class="num">' + (x.cost === null ? '<span class="miss">Belum diisi</span>' : rp(x.cost)) + '</td>'
         + '<td class="num">' + (x.margin === null ? '—' : '<span class="' + (x.margin < 0 ? 'neg' : '') + '">' + Math.round(x.margin * 100) + '%</span>') + '</td>'
         + '<td class="num">' + (x.track ? qf(x.free) : '—') + '</td>'
         + '<td class="num">' + (x.track && x.reserved ? qf(x.reserved) : '—') + '</td>'
-        + '<td>' + state + (p.published && p.status !== 'arsip' ? '<span class="sub">di katalog</span>' : '<span class="sub">tidak di katalog</span>') + '</td></tr>';
+        + '<td>' + state + (p.published && p.status !== 'arsip' ? '<span class="sub">di katalog</span>' : p.kind === 'bahan' ? '' : '<span class="sub">tidak di katalog</span>') + '</td></tr>';
     }).join('');
   }
 
@@ -209,27 +257,39 @@
       <button class="icon-btn" type="button" data-close aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
     <div class="dbody">
       <section class="blk">
-        <h3>Tampil ke pelanggan</h3>
+        <h3>Jenis produk</h3>
+        <div class="kinds" role="radiogroup" aria-label="Jenis produk">${Object.entries({dagang:'ATK dan barang jual ulang', jasa:'Banner, stiker, jilid, desain', custom:'Mug, kaos, celengan, souvenir', jadi:'Sudah dicetak, siap dijual', bahan:'Dipakai produksi, tidak dijual'}).map(([k, t]) => '<label><input type="radio" name="kind" value="' + k + '"><span><b>' + JENIS[k] + '</b><small>' + t + '</small></span></label>').join('')}</div>
+      </section>
+      <section class="blk">
+        <h3 id="pubTitle">Tampil ke pelanggan</h3>
         <div class="photo"><div id="phPrev" class="phprev"></div>
           <div><label class="btn btn-ghost file">Pilih foto<input id="phFile" type="file" accept="image/*"></label>
           <button class="btn btn-soft" type="button" id="phDel" hidden>Hapus foto</button>
           <p class="muted small">JPG/PNG, maks 3 MB. Foto selalu terlihat publik.</p></div></div>
         <label class="field">Nama produk<input name="name" required maxlength="120"></label>
-        <div class="g2"><label class="field">Kategori<input name="category" list="catList" maxlength="60"></label>
+        <div class="g2"><label class="field">Kategori<select name="category_id"></select></label>
           <label class="field">Satuan<input name="unit" maxlength="20" placeholder="pcs, lembar, m²"></label></div>
-        <datalist id="catList"></datalist>
         <div class="g2"><label class="field">Varian<input name="variant" maxlength="80" placeholder="mis. A3+ glossy"></label>
-          <label class="field">Harga jual (Rp)<input name="price" class="money" inputmode="numeric" placeholder="Belum diisi"></label></div>
+          <label class="field" data-jual><span id="priceL">Harga jual (Rp)</span><input name="price" class="money" inputmode="numeric" placeholder="Belum diisi"></label></div>
         <label class="field">Spesifikasi<textarea name="specs" rows="2" maxlength="600" placeholder="Ukuran, bahan, gramatur…"></textarea></label>
         <label class="field">Deskripsi<textarea name="description" rows="3" maxlength="1200"></textarea></label>
-        <label class="field">Link Shopee (opsional)<input name="shopee_url" type="url" placeholder="https://shopee.co.id/…"></label>
-        <label class="check"><input type="checkbox" name="published"> Tampilkan di katalog publik</label>
+        <label class="field" data-jual>Link Shopee (opsional)<input name="shopee_url" type="url" placeholder="https://shopee.co.id/…"></label>
+        <label class="check" data-jual><input type="checkbox" name="published"> Tampilkan di katalog publik</label>
+      </section>
+      <section class="blk" id="optBlk">
+        <h3>Pilihan pesanan</h3>
+        <p class="muted small" style="margin:0">Daftar pilihan untuk mengisi pesanan nanti. Pisahkan dengan koma. Bukan tempat catatan rahasia.</p>
+        <label class="field" data-kind="jasa">Cara menghitung harga<select name="sell_by"><option value="unit">Per satuan (lembar, pcs, box)</option><option value="m2">Per m² (panjang × lebar)</option></select></label>
+        ${Object.entries({ukuran:'mis. A3+, 9 × 5,5 cm', bahan:'mis. Vinyl, HVS 80 gr', finishing:'mis. Laminasi doff, Mata ayam', warna:'mis. Putih, Hitam', variasi:'mis. Gagang warna, Magic'}).map(([k, t]) => '<label class="field" data-opsi="' + k + '">' + OPSI[k] + '<input name="opt_' + k + '" maxlength="400" placeholder="' + t + '"></label>').join('')}
+        <div class="g2"><label class="field">Harga desain (Rp)<input name="design_fee" class="money" inputmode="numeric" placeholder="Belum diisi"></label>
+          <label class="field">Estimasi pengerjaan<input name="lead_time" maxlength="60" placeholder="mis. 2-3 hari kerja"></label></div>
       </section>
       <section class="blk priv">
         <h3><span aria-hidden="true">🔒</span> Privat (hanya admin)</h3>
         <div class="g2"><label class="field">Kode / SKU<input name="sku" maxlength="40"></label>
-          <label class="field">Pemasok (opsional)<input name="supplier" maxlength="80"></label></div>
-        <div class="g2"><label class="field">Modal per unit (Rp)<input name="unit_cost" class="money" inputmode="numeric" placeholder="Belum diisi"></label>
+          <label class="field">Supplier (opsional)<input name="supplier" list="supList" maxlength="80" placeholder="Pilih atau ketik nama baru"></label></div>
+        <datalist id="supList"></datalist>
+        <div class="g2"><label class="field"><span id="costL">Modal per unit (Rp)</span><input name="unit_cost" class="money" inputmode="numeric" placeholder="Belum diisi"></label>
           <label class="field">Biaya tambahan / unit (Rp)<input name="extra_cost" class="money" inputmode="numeric" placeholder="Opsional"></label></div>
         <label class="field">Keterangan biaya tambahan<input name="extra_cost_note" maxlength="120" placeholder="mis. kemasan, ongkir beli"></label>
         <div class="calc" id="calcBox"></div>
@@ -266,23 +326,40 @@
       <div class="acts-row"><button class="btn btn-ink" type="submit" id="dSave">Simpan</button>
         <button class="btn btn-ghost" type="button" data-close>Tutup</button>
         <span class="grow"></span>
+        <button class="btn btn-ghost" type="button" id="dDel" hidden>Hapus</button>
         <button class="btn btn-ghost" type="button" id="dArch">Arsipkan</button></div>
     </footer>
   </form>
 </dialog>`;
 
-  let cur = null, mvKind = null, photoFile = null, photoRemove = false, dirty = false;
+  let cur = null, newId = null, mvKey = null, mvKind = null, photoFile = null, photoRemove = false, dirty = false;
   function F(n){ return $('#fProd').elements[n]; }
   function setMoney(el, v){ el.value = isNum(v) ? Number(v).toLocaleString('id-ID') : ''; }
+
+  const kindNow = () => F('kind').value || 'dagang';
+  const optList = v => [...new Set(String(v || '').split(',').map(x => x.trim()).filter(Boolean))].slice(0, 40);
+  // Tampilkan hanya isian yang relevan untuk jenis produk
+  function applyKind(){
+    const k = kindNow(), f = $('#fProd');
+    $$('[data-jual]', f).forEach(e => e.hidden = k === 'bahan');
+    $('#pubTitle').textContent = k === 'bahan' ? 'Data bahan baku' : 'Tampil ke pelanggan';
+    $('#optBlk').hidden = !JENIS_OPSI[k].length;
+    $$('[data-opsi]', f).forEach(e => e.hidden = !JENIS_OPSI[k].includes(e.dataset.opsi));
+    $$('[data-kind]', f).forEach(e => e.hidden = e.dataset.kind !== k);
+    const m2 = k === 'jasa' && F('sell_by').value === 'm2', prod = k === 'jasa' || k === 'custom';
+    $('#priceL').textContent = m2 ? 'Harga jual per m² (Rp)' : 'Harga jual (Rp)';
+    $('#costL').textContent = (prod ? 'Biaya produksi ' : 'Modal ') + (m2 ? 'per m² (Rp)' : 'per unit (Rp)');
+  }
 
   function openProduct(id){
     const d = $('#dProd');
     cur = id ? P.find(p => p.id === id) : null;
-    const p = cur || {status:'aktif', unit:'pcs', published:false};
+    newId = cur ? null : uuid(); // kunci tetap selama form terbuka: simpan ulang tidak membuat produk ganda
+    const p = cur || {status:'aktif', unit:'pcs', published:false, kind:'dagang'};
     const pv = (cur && cur.pv) || {track_stock:true, low_stock_at:0};
     $('#dTitle').textContent = cur ? p.name : 'Produk baru';
     $('#dSub').textContent = cur ? (p.status === 'arsip' ? 'Diarsipkan · ' : '') + 'Diubah ' + dtstr(p.updated_at) : 'Isi yang Anda ketahui. Kolom kosong tetap kosong.';
-    ['name','category','unit','variant','specs','description','shopee_url'].forEach(k => F(k).value = p[k] || '');
+    ['name','unit','variant','specs','description','shopee_url'].forEach(k => F(k).value = p[k] || '');
     setMoney(F('price'), cur && p.price > 0 ? p.price : null);
     F('published').checked = !!p.published;
     ['sku'].forEach(k => F(k).value = p[k] || '');
@@ -290,7 +367,13 @@
     setMoney(F('unit_cost'), pv.unit_cost); setMoney(F('extra_cost'), pv.extra_cost);
     F('low_stock_at').value = isNum(pv.low_stock_at) ? qf(pv.low_stock_at) : '';
     F('track_stock').checked = pv.track_stock !== false;
-    $('#catList').innerHTML = [...new Set(P.map(x => x.category).filter(Boolean))].map(c => '<option value="' + esc(c) + '">').join('');
+    F('kind').value = p.kind || 'dagang';
+    // Kategori teks lama yang belum cocok dengan daftar tetap ditampilkan apa adanya
+    F('category_id').innerHTML = catOptions(p.category_id, (p.category && !p.category_id ? '<option value="lama" selected>' + esc(p.category) + ' (belum dipetakan)</option>' : '') + '<option value="">Belum dipilih</option>');
+    $('#supList').innerHTML = SUP.filter(x => x.active).map(x => '<option value="' + esc(x.name) + '">').join('');
+    Object.keys(OPSI).forEach(k => F('opt_' + k).value = ((p.options || {})[k] || []).join(', '));
+    F('sell_by').value = p.sell_by || 'unit'; setMoney(F('design_fee'), p.design_fee); F('lead_time').value = p.lead_time || '';
+    applyKind(); $('#dDel').hidden = true;
     photoFile = null; photoRemove = false; renderPhoto(p.photo_url);
     $('#stockBlk').hidden = !cur;
     $('#dArch').hidden = !cur;
@@ -329,7 +412,8 @@
     const name = F('name').value.trim();
     if (!name){ msg.textContent = 'Nama produk wajib diisi.'; msg.hidden = false; F('name').focus(); return; }
     const price = toInt(F('price').value);
-    if (F('published').checked && !(price > 0)){ msg.textContent = 'Isi harga jual sebelum menampilkan produk di katalog, atau hapus centang "Tampilkan di katalog".'; msg.hidden = false; F('price').focus(); return; }
+    const kind = kindNow(), jual = kind !== 'bahan';
+    if (jual && F('published').checked && !(price > 0)){ msg.textContent = 'Isi harga jual sebelum menampilkan produk di katalog, atau hapus centang "Tampilkan di katalog".'; msg.hidden = false; F('price').focus(); return; }
     const low = toQty(F('low_stock_at').value);
     if (F('low_stock_at').value.trim() && (low === null || low < 0)){ msg.textContent = 'Batas stok minimum harus angka 0 atau lebih.'; msg.hidden = false; return; }
     const url = F('shopee_url').value.trim();
@@ -337,14 +421,18 @@
     const btn = $('#dSave'); btn.disabled = true; btn.textContent = 'Menyimpan…';
     try {
       const pub = {
-        name, sku: F('sku').value.trim() || null, category: F('category').value.trim() || null,
+        name, sku: F('sku').value.trim() || null, kind,
         unit: F('unit').value.trim() || 'pcs', variant: F('variant').value.trim() || null,
         specs: F('specs').value.trim() || null, description: F('description').value.trim() || null,
-        shopee_url: url || null, price: price || 0, published: F('published').checked
+        shopee_url: url || null, price: price || 0, published: jual && F('published').checked,
+        sell_by: kind === 'jasa' ? F('sell_by').value : 'unit', design_fee: toInt(F('design_fee').value), lead_time: F('lead_time').value.trim() || null,
+        options: Object.fromEntries(Object.keys(OPSI).map(k => [k, optList(F('opt_' + k).value)]).filter(x => x[1].length))
       };
+      const cid = F('category_id').value;
+      if (cid !== 'lama'){ pub.category_id = cid || null; pub.category = cid ? (K.find(c => c.id === cid) || {}).name || null : null; }
       let id = cur && cur.id;
       if (id){ const r = await sb.from('products').update(pub).eq('id', id); if (r.error) throw r.error; }
-      else { const r = await sb.from('products').insert(pub).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
+      else { id = newId; const r = await sb.from('products').upsert(Object.assign({id}, pub), {onConflict: 'id'}); if (r.error) throw r.error; }
       // Foto
       if (photoFile){
         const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -374,6 +462,13 @@
     } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
   }
 
+  // Hapus permanen hanya untuk produk yang belum punya riwayat (database juga menolaknya)
+  async function deleteProduct(){
+    if (!cur || !confirm('Hapus "' + cur.name + '" selamanya? Tindakan ini tidak bisa dibatalkan. Kalau ragu, pilih Arsipkan.')) return;
+    const r = await sb.from('products').delete().eq('id', cur.id);
+    if (r.error){ $('#dMsg').textContent = r.error.code === '23503' ? 'Produk ini sudah punya riwayat stok atau penjualan, jadi hanya bisa diarsipkan.' : 'Belum terhapus: ' + r.error.message; $('#dMsg').hidden = false; return; }
+    dirty = false; $('#dProd').close(); await loadAll(); toast('Produk dihapus');
+  }
   async function toggleArchive(){
     if (!cur) return;
     const toArch = cur.status !== 'arsip';
@@ -392,7 +487,7 @@
     lepas_pesan: 'Melepas stok yang ditahan (pesanan batal atau sudah diambil lewat nota).'
   };
   function openMv(kind){
-    mvKind = kind;
+    mvKind = kind; mvKey = uuid();
     $('#mvHint').textContent = MV_HINT[kind];
     $('#mvQty').value = ''; $('#mvReason').value = ''; $('#mvCost').value = ''; $('#mvDate').value = isoDate(Date.now());
     $('#mvCostL').hidden = kind !== 'masuk'; $('#mvUpdL').hidden = true; $('#mvUpd').checked = false;
@@ -410,14 +505,15 @@
     const when = d && d !== isoDate(Date.now()) ? new Date(d + 'T12:00:00').toISOString() : null;
     const btn = $('#mvSave'); btn.disabled = true;
     const r = await sb.rpc('add_stock_movement', {p_product: cur.id, p_kind: mvKind, p_qty: q, p_reason: reason || null,
-      p_happened_at: when, p_unit_cost: cost, p_allow_negative: !!allowNeg});
+      p_happened_at: when, p_unit_cost: cost, p_allow_negative: !!allowNeg, p_key: mvKey});
     btn.disabled = false;
     if (r.error){
       if (/STOK_KURANG/.test(r.error.message)){
         if (confirm('Stok fisik akan menjadi minus. Tetap catat? (Biasanya berarti ada barang masuk yang belum dicatat.)')) return saveMv(true);
         return;
       }
-      m.textContent = 'Belum tercatat: ' + r.error.message; m.hidden = false; return;
+      if (/KUNCI_DIPAKAI/.test(r.error.message)){ const id = cur.id; await loadAll(); openProduct(id); toast('Catatan sebelumnya sudah masuk. Periksa riwayat.'); return; }
+      m.textContent = 'Belum ada konfirmasi dari server: ' + r.error.message + '. Tekan Catat lagi; stok tidak akan tercatat dua kali.'; m.hidden = false; return;
     }
     if (mvKind === 'masuk' && cost !== null && $('#mvUpd').checked){
       await sb.from('product_private').update({unit_cost: cost}).eq('product_id', cur.id);
@@ -428,6 +524,7 @@
     const r = await sb.from('stock_movements').select('*').eq('product_id', cur.id).order('happened_at', {ascending:false}).order('id', {ascending:false}).limit(50);
     const el = $('#pHist');
     if (r.error){ el.innerHTML = '<li class="none">Riwayat belum bisa dimuat.</li>'; return; }
+    $('#dDel').hidden = !!(r.data || []).length;
     el.innerHTML = (r.data || []).length ? r.data.map(histItem).join('') : '<li class="none">Belum ada pergerakan stok.</li>';
   }
   function histItem(m){
@@ -469,8 +566,8 @@
     }).join('') : '<tr><td colspan="6" class="empty"><b>Belum ada entri</b>' + (logRows.length ? 'Ubah pencarian atau filter.' : 'Riwayat terisi saat Anda mencatat stok masuk, koreksi, atau nota.') + '</td></tr>';
   }
   function csvCell(v){ v = String(v ?? ''); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function download(name, text){
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], {type:'text/csv;charset=utf-8'}));
+  function download(name, text, type){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([type ? text : '\ufeff' + text], {type: type || 'text/csv;charset=utf-8'}));
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function exportCsv(){
@@ -482,13 +579,13 @@
 
   /* ================= Impor ================= */
   const COLS = {
-    sku:['sku','kode','kode_produk'], name:['nama','nama_produk','produk','name'], category:['kategori','category'],
+    sku:['sku','kode','kode_produk'], name:['nama','nama_produk','produk','name'], category:['kategori','category'], kind:['jenis','jenis_produk'],
     variant:['varian','variant'], specs:['spesifikasi','spek','specs'], unit:['satuan','unit'],
     description:['deskripsi','keterangan','description'], price:['harga_jual','harga','price'],
     unit_cost:['modal','harga_modal','modal_per_unit','harga_beli'], extra_cost:['biaya_tambahan','biaya_lain'],
     supplier:['pemasok','supplier'], stock:['stok_awal','stok','qty','jumlah'], low_stock_at:['stok_minimum','batas_minimum','min_stok']
   };
-  const COL_LABEL = {sku:'SKU', name:'Nama', category:'Kategori', variant:'Varian', specs:'Spesifikasi', unit:'Satuan', description:'Deskripsi', price:'Harga jual', unit_cost:'Modal', extra_cost:'Biaya tambahan', supplier:'Pemasok', stock:'Stok awal', low_stock_at:'Stok minimum'};
+  const COL_LABEL = {sku:'SKU', name:'Nama', category:'Kategori', kind:'Jenis', variant:'Varian', specs:'Spesifikasi', unit:'Satuan', description:'Deskripsi', price:'Harga jual', unit_cost:'Modal', extra_cost:'Biaya tambahan', supplier:'Pemasok', stock:'Stok awal', low_stock_at:'Stok minimum'};
   let impRows = [];
   function splitLine(line, sep){
     if (sep === '\t' || sep === '|') return line.split(sep).map(s => s.trim());
@@ -518,6 +615,10 @@
       for (const k in COLS) r.d[k] = v(k);
       ['price','unit_cost','extra_cost'].forEach(k => { if (r.d[k] !== ''){ const x = toInt(r.d[k]); if (x === null || x < 0) r.err.push(COL_LABEL[k] + ' bukan angka'); r.d[k] = x; } else r.d[k] = null; });
       ['stock','low_stock_at'].forEach(k => { if (r.d[k] !== ''){ const x = toQty(r.d[k]); if (x === null || x < 0) r.err.push(COL_LABEL[k] + ' bukan angka'); r.d[k] = x; } else r.d[k] = null; });
+      if (r.d.kind){ const t = r.d.kind.toLowerCase(); const k = Object.keys(JENIS).find(x => x === t || JENIS[x].toLowerCase() === t) || {atk:'dagang', dagangan:'dagang', 'bahan baku':'bahan', cetak:'jasa', percetakan:'jasa'}[t];
+        if (!k) r.err.push('Jenis tidak dikenal (pakai: dagang, bahan, jadi, jasa, custom)'); r.d.kind = k || r.d.kind; }
+      if (r.d.category && K.filter(c => c.name.toLowerCase() === r.d.category.toLowerCase()).length !== 1) r.warn.push('Kategori belum ada di Pengaturan, disimpan sebagai teks');
+      r.id = uuid(); r.key = uuid(); // tetap sama saat dicoba lagi, supaya tidak dobel
       const sk = (r.d.sku || '').toLowerCase();
       r.match = sk ? bySku[sk] : null;
       if (sk){ if (seen[sk]) r.err.push('SKU dobel di baris ' + seen[sk]); seen[sk] = r.n; }
@@ -536,7 +637,7 @@
     const missing = Object.keys(COLS).filter(k => !(k in res.map));
     const nNew = impRows.filter(r => r.action === 'new').length, nUp = impRows.filter(r => r.action === 'update').length, nBad = impRows.filter(r => r.action === 'skip').length;
     const cell = (r, k) => { const v = r.d[k]; if (v === null || v === '') return r.action === 'update' ? '<span class="muted">tetap</span>' : '<span class="miss">belum diisi</span>';
-      return ['price','unit_cost','extra_cost'].includes(k) ? rp(v) : ['stock','low_stock_at'].includes(k) ? qf(v) : esc(v); };
+      return ['price','unit_cost','extra_cost'].includes(k) ? rp(v) : ['stock','low_stock_at'].includes(k) ? qf(v) : k === 'kind' ? esc(JENIS[v] || v) : esc(v); };
     out.innerHTML = '<div class="impsum"><span class="pill ok">' + nNew + ' baru</span><span class="pill blue">' + nUp + ' diperbarui (SKU cocok)</span>' + (nBad ? '<span class="pill bad">' + nBad + ' bermasalah, dilewati</span>' : '') + '</div>'
       + (missing.length ? '<p class="small muted">Tidak ada di data, dibiarkan kosong: ' + missing.map(k => COL_LABEL[k]).join(', ') + '.</p>' : '')
       + (res.unknown.length ? '<p class="small muted">Kolom tidak dikenali (diabaikan): ' + res.unknown.map(esc).join(', ') + '.</p>' : '')
@@ -550,7 +651,7 @@
     const b = $('#btnImp'); if (b) b.onclick = runImport;
   }
   async function runImport(){
-    const todo = impRows.filter(r => r.action !== 'skip');
+    const todo = impRows.filter(r => r.action !== 'skip' && !r.done);
     if (!todo.length) return;
     if (!confirm('Simpan ' + todo.length + ' produk ke database?')) return;
     const b = $('#btnImp'); b.disabled = true;
@@ -561,14 +662,14 @@
       try {
         let id;
         const pub = {};
-        ['sku','name','category','variant','specs','unit','description'].forEach(k => { if (d[k]) pub[k] = d[k]; });
+        ['sku','name','category','kind','variant','specs','unit','description'].forEach(k => { if (d[k]) pub[k] = d[k]; });
         if (d.price !== null) pub.price = d.price;
         if (r.action === 'new'){
           pub.published = false; if (!pub.unit) pub.unit = 'pcs';
-          const x = await sb.from('products').insert(pub).select('id').single(); if (x.error) throw x.error; id = x.data.id;
-          const priv = {product_id: id, unit_cost: d.unit_cost, extra_cost: d.extra_cost, supplier: d.supplier || null, low_stock_at: d.low_stock_at ?? 0, track_stock: true};
+          id = r.id; const x = await sb.from('products').upsert(Object.assign({id}, pub), {onConflict: 'id'}); if (x.error) throw x.error;
+          const priv = {product_id: id, unit_cost: d.unit_cost, extra_cost: d.extra_cost, supplier: d.supplier || null, low_stock_at: d.low_stock_at ?? 0, track_stock: d.kind !== 'jasa' && d.kind !== 'custom'};
           const y = await sb.from('product_private').upsert(priv, {onConflict:'product_id'}); if (y.error) throw y.error;
-          if (d.stock){ const z = await sb.rpc('add_stock_movement', {p_product: id, p_kind: 'stok_awal', p_qty: d.stock, p_reason: 'Impor data ' + isoDate(Date.now())}); if (z.error) throw z.error; }
+          if (d.stock){ const z = await sb.rpc('add_stock_movement', {p_product: id, p_kind: 'stok_awal', p_qty: d.stock, p_reason: 'Impor data ' + isoDate(Date.now()), p_key: r.key}); if (z.error) throw z.error; }
         } else {
           id = r.match.id;
           if (Object.keys(pub).length){ const x = await sb.from('products').update(pub).eq('id', id); if (x.error) throw x.error; }
@@ -583,13 +684,90 @@
             if (y.error) throw y.error;
           }
         }
-        ok++;
+        ok++; r.done = true;
       } catch (e){ fails.push('Baris ' + r.n + ': ' + (e.message || e)); }
     }
     await loadAll();
     const m = $('#impMsg');
-    if (fails.length){ m.innerHTML = esc(ok + ' tersimpan, ' + fails.length + ' gagal:') + '<br>' + fails.map(esc).join('<br>'); m.hidden = false; b.textContent = 'Selesai'; }
+    if (fails.length){ m.innerHTML = esc(ok + ' tersimpan, ' + fails.length + ' gagal:') + '<br>' + fails.map(esc).join('<br>'); m.hidden = false; b.disabled = false; b.textContent = 'Coba lagi ' + fails.length + ' yang gagal'; }
     else { $('#impOut').innerHTML = '<div class="msg ok">' + ok + ' produk tersimpan. Buka <a href="#produk">Produk &amp; stok</a> untuk memeriksa dan menampilkannya di katalog.</div>'; $('#impText').value = ''; toast('Impor selesai'); }
+  }
+
+  /* ================= Pengaturan: kategori, supplier, cadangan ================= */
+  const EDIT = `
+<dialog id="dEdit" class="mini-dlg" aria-labelledby="edT"><form id="fEdit" novalidate>
+  <h2 id="edT"></h2><div id="edF" class="edf"></div>
+  <div id="edM" class="msg err" role="alert" hidden></div>
+  <div class="acts-row"><button class="btn btn-ink" type="submit" id="edS">Simpan</button><button class="btn btn-ghost" type="button" id="edX">Batal</button><span class="grow"></span>
+    <button class="btn btn-ghost" type="button" id="edTg">Nonaktifkan</button><button class="btn btn-ghost" type="button" id="edRm">Hapus</button></div>
+</form></dialog>`;
+  let ed = null; // {t:'categories'|'suppliers', row, id}
+  function renderSet(){
+    const used = {}, sused = {};
+    P.forEach(p => { if (p.category_id) used[p.category_id] = (used[p.category_id] || 0) + 1; const s = p.pv && p.pv.supplier_id; if (s) sused[s] = (sused[s] || 0) + 1; });
+    const row = (t, x, n, sub) => '<li' + (x.active ? '' : ' class="mati"') + '><div><b>' + esc(x.name) + '</b><small>' + (sub ? esc(sub) + ' · ' : '') + (n ? n + ' produk' : 'Belum dipakai') + (x.active ? '' : ' · nonaktif') + '</small></div>'
+      + '<div class="ra"><button type="button" class="btn btn-soft" data-ed="' + t + '" data-id="' + x.id + '" aria-label="Ubah ' + esc(x.name) + '">Ubah</button>'
+      + '</div></li>';
+    $('#catCols').innerHTML = Object.keys(UNIT).map(u => { const l = K.filter(c => c.unit_biz === u);
+      return '<div class="panel"><div class="phead"><h2>' + UNIT[u] + '</h2><button type="button" class="btn btn-ghost sm" data-add="' + u + '">Tambah kategori</button></div><ul class="setl">'
+        + (l.map(c => row('categories', c, used[c.id])).join('') || '<li class="none">Belum ada kategori.</li>') + '</ul></div>'; }).join('');
+    $('#supRows').innerHTML = SUP.map(x => row('suppliers', x, sused[x.id], [x.phone, x.address].filter(Boolean).join(' · '))).join('') || '<li class="none">Belum ada supplier. Tambahkan di sini, atau ketik namanya di form produk.</li>';
+    let last = null; try { last = localStorage.getItem('bp_admin_backup'); } catch (_){}
+    $('#bkLast').textContent = last ? 'Terakhir diunduh di perangkat ini: ' + dtstr(last) + '.' : 'Belum pernah diunduh di perangkat ini.';
+  }
+  function openEdit(t, row, unit){
+    ed = {t, row, id: row ? row.id : uuid()};
+    const f = (n, l, v, x) => '<label class="field">' + l + '<input name="' + n + '" value="' + esc(v || '') + '" ' + (x || '') + '></label>';
+    $('#edT').textContent = (row ? 'Ubah ' : 'Tambah ') + (t === 'categories' ? 'kategori' : 'supplier');
+    $('#edF').innerHTML = f('name', 'Nama', row && row.name, 'maxlength="60" required') + (t === 'categories'
+      ? '<label class="field">Unit bisnis<select name="unit_biz">' + Object.entries(UNIT).map(([k, v]) => '<option value="' + k + '"' + (k === (row ? row.unit_biz : unit) ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>'
+      : f('phone', 'Nomor WA / telepon', row && row.phone, 'maxlength="30" inputmode="tel"') + f('address', 'Alamat', row && row.address, 'maxlength="200"') + f('notes', 'Catatan', row && row.notes, 'maxlength="300"'));
+    const dipakai = row && P.some(p => t === 'categories' ? p.category_id === row.id : p.pv && p.pv.supplier_id === row.id);
+    $('#edTg').hidden = !row; $('#edTg').textContent = row && !row.active ? 'Aktifkan' : 'Nonaktifkan'; $('#edRm').hidden = !row || dipakai;
+    $('#edM').hidden = true; $('#dEdit').showModal(); $('#edF input').focus();
+  }
+  async function saveEdit(e){
+    e.preventDefault();
+    const el = $('#fEdit').elements, m = $('#edM'), v = {name: el.name.value.trim()};
+    m.hidden = true;
+    if (!v.name){ m.textContent = 'Nama wajib diisi.'; m.hidden = false; return; }
+    if (ed.t === 'categories'){ v.unit_biz = el.unit_biz.value; if (!ed.row) v.sort_order = Math.max(0, ...K.filter(c => c.unit_biz === v.unit_biz).map(c => c.sort_order)) + 1; }
+    else ['phone','address','notes'].forEach(k => v[k] = el[k].value.trim() || null);
+    $('#edS').disabled = true;
+    const r = ed.row ? await sb.from(ed.t).update(v).eq('id', ed.id) : await sb.from(ed.t).upsert(Object.assign({id: ed.id}, v), {onConflict: 'id'});
+    $('#edS').disabled = false;
+    if (r.error){ m.textContent = r.error.code === '23505' ? 'Nama ini sudah ada.' : 'Belum tersimpan: ' + r.error.message; m.hidden = false; return; }
+    $('#dEdit').close(); await loadAll(); toast('Tersimpan');
+  }
+  async function setAction(hapus){
+    const {t, row: x} = ed, m = $('#edM'); m.hidden = true;
+    if (hapus && !confirm('Hapus "' + x.name + '"? Tindakan ini tidak bisa dibatalkan.')) return;
+    const r = hapus ? await sb.from(t).delete().eq('id', x.id) : await sb.from(t).update({active: !x.active}).eq('id', x.id);
+    if (r.error){ m.textContent = r.error.code === '23503' ? '"' + x.name + '" masih dipakai produk. Nonaktifkan saja.' : 'Belum berhasil: ' + r.error.message; m.hidden = false; return; }
+    $('#dEdit').close(); await loadAll(); toast(hapus ? 'Dihapus' : x.active ? 'Dinonaktifkan' : 'Diaktifkan');
+  }
+  // Cadangan berisi semua tabel usaha. Gagal satu tabel = tidak ada file, supaya tidak ada cadangan yang diam-diam tidak lengkap.
+  const BACKUP = {categories:['id'], suppliers:['id'], products:['id'], product_private:['product_id'], stock_movements:['id'], nota_sales:['nota_key'], nota_sale_lines:['id']};
+  async function backup(){
+    const b = $('#btnBk'), m = $('#bkMsg'); b.disabled = true; m.hidden = true; b.textContent = 'Menyiapkan…';
+    const out = {app: 'beroprint-admin', versi: 1, skema: '003', dibuat: new Date().toISOString(), tabel: {}}; let err = null;
+    for (const t in BACKUP){ const r = await fetchAll(() => sb.from(t).select('*').order(BACKUP[t][0])); if (r.error){ err = t + ': ' + r.error.message; break; } out.tabel[t] = r.data; }
+    b.disabled = false; b.textContent = 'Unduh backup';
+    if (err){ m.className = 'msg err'; m.textContent = 'Backup belum dibuat karena ada data yang gagal dibaca (' + err + ').'; m.hidden = false; return; }
+    download('backup-beroprint-' + isoDate(Date.now()) + '.json', JSON.stringify(out), 'application/json');
+    try { localStorage.setItem('bp_admin_backup', out.dibuat); } catch (_){}
+    renderSet();
+    m.className = 'msg ok'; m.textContent = 'Diunduh: ' + out.tabel.products.length + ' produk, ' + out.tabel.stock_movements.length + ' riwayat stok, ' + out.tabel.nota_sales.length + ' nota tercatat.'; m.hidden = false;
+  }
+  function bindSet(){
+    document.body.insertAdjacentHTML('beforeend', EDIT);
+    $('#fEdit').addEventListener('submit', saveEdit); $('#edX').onclick = () => $('#dEdit').close();
+    $('#edTg').onclick = () => setAction(false); $('#edRm').onclick = () => setAction(true);
+    $('#btnSup').onclick = () => openEdit('suppliers', null); $('#btnBk').onclick = backup;
+    $('#sSet').addEventListener('click', e => {
+      const a = e.target.closest('[data-add]'); if (a) return openEdit('categories', null, a.dataset.add);
+      const u = e.target.closest('[data-ed]'); if (u) return openEdit(u.dataset.ed, (u.dataset.ed === 'categories' ? K : SUP).find(x => x.id === u.dataset.id));
+    });
   }
 
   /* ================= Umum ================= */
@@ -597,14 +775,14 @@
     let el = $('#bpToast'); if (!el){ el = document.createElement('div'); el.id = 'bpToast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2400);
   }
-  const SUBS = {ringkasan:'sHome', produk:'sProd', riwayat:'sLog', impor:'sImp'};
+  const SUBS = {ringkasan:'sHome', produk:'sProd', riwayat:'sLog', impor:'sImp', pengaturan:'sSet'};
   function route(){
     const k = (location.hash.slice(1) || 'ringkasan'); const key = SUBS[k] ? k : 'ringkasan';
     Object.entries(SUBS).forEach(([h, id]) => $('#' + id).hidden = h !== key);
     $$('.subnav a').forEach(a => a.getAttribute('href') === '#' + key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (key === 'riwayat' && loaded) loadLog();
   }
-  function renderAll(){ renderHome(); renderProd(); if (location.hash === '#riwayat') loadLog(); }
+  function renderAll(){ renderHome(); renderJenis(); renderProd(); renderSet(); if (location.hash === '#riwayat') loadLog(); }
 
   function bind(){
     document.body.insertAdjacentHTML('beforeend', DRAWER);
@@ -614,10 +792,11 @@
     document.addEventListener('click', e => {
       const o = e.target.closest('[data-open]'); if (o){ e.preventDefault(); openProduct(o.dataset.open); return; }
       const f = e.target.closest('[data-filter]'); if (f){ $('#fStatus').value = 'aktif'; $('#fStock').value = f.dataset.filter; renderProd(); }
+      const j = e.target.closest('[data-jenis]'); if (j){ $('#fStatus').value = 'aktif'; $('#fKind').value = j.dataset.jenis; $('#fCat').value = ''; $('#fStock').value = ''; $('#fq').value = ''; location.hash = '#produk'; renderProd(); }
       const n = e.target.closest('[data-new]'); if (n){ setTimeout(() => openProduct(null), 0); }
     });
     $('#pRows').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-open]'); if (tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openProduct(tr.dataset.open); } });
-    ['fq','fStatus','fCat','fStock'].forEach(id => $('#' + id).addEventListener('input', renderProd));
+    ['fq','fStatus','fKind','fCat','fStock'].forEach(id => $('#' + id).addEventListener('input', renderProd));
     $('#btnNew').onclick = () => openProduct(null);
     // Panel produk
     const d = $('#dProd');
@@ -627,7 +806,12 @@
     $$('[data-close]', d).forEach(b => b.onclick = close);
     d.addEventListener('cancel', e => { e.preventDefault(); close(); });
     d.addEventListener('click', e => { if (e.target === d) close(); });
-    $('#dArch').onclick = toggleArchive;
+    $('#dArch').onclick = toggleArchive; $('#dDel').onclick = deleteProduct;
+    $('#fProd').addEventListener('change', e => {
+      if (e.target.name === 'kind'){ if (!cur) F('track_stock').checked = !['jasa','custom'].includes(kindNow()); applyKind(); }
+      if (e.target.name === 'sell_by'){ F('unit').value = e.target.value === 'm2' ? 'm²' : (F('unit').value === 'm²' ? 'lembar' : F('unit').value); applyKind(); }
+    });
+    bindSet();
     $('#phFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
       if (f.size > 3 * 1024 * 1024){ alert('Foto lebih dari 3 MB. Perkecil dulu, lalu pilih lagi.'); e.target.value = ''; return; }
       photoFile = f; photoRemove = false; dirty = true; renderPhoto(URL.createObjectURL(f)); };
@@ -643,7 +827,7 @@
     // Impor
     $('#btnParse').onclick = () => renderImport(parseImport($('#impText').value));
     $('#impFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; $('#impText').value = await f.text(); renderImport(parseImport($('#impText').value)); };
-    $('#btnTpl').onclick = () => download('templat-produk-beroprint.csv', 'sku,nama,kategori,varian,spesifikasi,satuan,deskripsi,harga_jual,modal,biaya_tambahan,pemasok,stok_awal,stok_minimum\n');
+    $('#btnTpl').onclick = () => download('templat-produk-beroprint.csv', 'sku,nama,jenis,kategori,varian,spesifikasi,satuan,deskripsi,harga_jual,modal,biaya_tambahan,pemasok,stok_awal,stok_minimum\n');
   }
 
   window.BPStok = {

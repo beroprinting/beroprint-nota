@@ -150,7 +150,8 @@
     // Ikuti perubahan barang/nota tanpa mengganggu skrip nota
     let t; const later = () => { clearTimeout(t); t = setTimeout(render, 250); };
     ['items','chips'].forEach(id => $(id) && $(id).addEventListener('input', later));
-    document.addEventListener('click', e => { if (e.target.closest('#items .x, #chips .chip, #bNew, #kToNota')) { server = null; setTimeout(render, 60); } });
+    document.addEventListener('click', e => { if (e.target.closest('#items .x, #chips .chip, #kToNota')) setTimeout(render, 60); });
+    window.addEventListener('bp-nota-ganti', async () => { server = null; render(); const id = N.o(); await checkServer(); if (N.o() === id) render(); });
     if ($('fDisc')) $('fDisc').addEventListener('input', later);
   }
   start().catch(() => {});
