@@ -117,6 +117,7 @@
     server = {voided_at: null};
     await loadProducts(); render();
     if (u.error) return msg('Stok sudah tercatat, tetapi uangnya belum. Tekan "Perbarui catatan stok" saat internet stabil; stok tidak akan berkurang lagi.');
+    if (window.BPLuring.baruAntre()) return msg('Dicatat di perangkat ini. Terkirim ke server otomatis saat internet kembali.', true);
     const s = r.data && r.data.status;
     msg(s === 'sama' ? 'Sudah tercatat sebelumnya, stok tidak dikurangi lagi.' : s === 'diperbarui' ? 'Catatan stok diperbarui mengikuti nota.' : 'Tercatat. Stok sudah dikurangi.', true);
   }
@@ -155,13 +156,13 @@
   }
 
   async function start(){
-    sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+    sb = window.BPLuring.klien({lewati: ['notas']});
     const { data } = await sb.auth.getSession();
     if (!data || !data.session){ document.body.classList.remove('adm'); if ($('bpAdm')) $('bpAdm').hidden = true; return; }
     const ad = await sb.rpc('is_admin');
     if (ad.error) return;
     if (!ad.data){ document.body.classList.remove('adm'); $('bpAdm').hidden = true; return; }
-    window.BPSb = sb; window.dispatchEvent(new Event('bp-admin-siap'));
+    window.BPSb = sb; window.dispatchEvent(new Event('bp-admin-siap')); window.BPLuring.mulai(); if ($('bpSync')) window.BPLuringPanel.tampil($('bpSync').parentNode);
     if (!(await loadProducts())) return;
     await checkServer();
     const css = document.createElement('style');

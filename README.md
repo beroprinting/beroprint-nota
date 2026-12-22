@@ -79,6 +79,15 @@ qty × harga nota − porsi diskon − qty × modal atau biaya produksi saat dic
 - Catatan uang tidak bisa dihapus, hanya dibatalkan dengan alasan.
 - Uang nota masuk kas saat nota dicatat ke stok. Nota yang tidak punya barang tertaut ke produk belum ikut dihitung.
 
+## Tanpa internet
+
+- `admin/sw.js` dan `nota/sw.js` menyimpan berkas aplikasi, jadi admin dan nota terbuka lagi tanpa internet setelah pernah dibuka sekali saat online.
+- `assets/luring.js` menyimpan salinan data usaha di IndexedDB perangkat (setelah login admin, dihapus saat keluar) dan antrean transaksi. `assets/luring-panel.js` menampilkan Online / Offline / Sinkronisasi.
+- Bisa dicatat saat offline: pesanan, penjualan, status, pembayaran, pembelian, stok, uang masuk/keluar, pelanggan, nota ke stok. Nomor sementara (`-S....`) diganti nomor resmi setelah terkirim.
+- Perlu internet: ubah produk dan harga, foto, file desain, impor, cadangan, password, masuk pertama kali.
+- Setiap transaksi membawa kunci unik, jadi kiriman ulang tidak tercatat dua kali. Yang ditolak server (diubah perangkat lain, stok kurang, lebih bayar) ditandai "perlu diperiksa" dan menunggu keputusan pemilik.
+- Bila fungsi database berubah, sesuaikan tiruannya di `F` pada `assets/luring.js`. Bila berkas admin berubah, naikkan `?v=` di `admin/index.html` dan `admin/sw.js`, serta nama cache `V`.
+
 ## Pasang Nota di HP
 
 1. Buka `https://beroprinting.github.io/beroprint-nota/nota/` lewat Chrome.

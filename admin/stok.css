@@ -223,7 +223,7 @@ button.link:hover{text-decoration:underline}
 .imptbl th{padding:10px}
 .imptbl tr.skip td{background:#fff6f5}
 
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:.2s;pointer-events:none;z-index:50}
+.toast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:.2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr}.row.three>:last-child{grid-column:1/-1}.row.imp{grid-template-columns:1fr}.row.three.set3,.row.set2{grid-template-columns:1fr}.row.three.set3>:last-child{grid-column:auto}}
