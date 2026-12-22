@@ -227,6 +227,7 @@ button.link:hover{text-decoration:underline}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr}.row.three>:last-child{grid-column:1/-1}.row.imp{grid-template-columns:1fr}.row.three.set3,.row.set2{grid-template-columns:1fr}.row.three.set3>:last-child{grid-column:auto}}
+@media (min-width:641px){.subnav{flex-wrap:wrap;gap:1px;border-radius:26px}.subnav a{padding:0 9px;font-size:13.5px}}
 @media (max-width:640px){
   .subnav{width:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}.subnav a{min-height:44px;padding:0 14px}
   .jcards,.kinds{grid-template-columns:1fr}
