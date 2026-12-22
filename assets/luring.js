@@ -123,7 +123,9 @@
       return mutasi(d, at, {product_id: a.p_product, kind: k, qty: bulat(q, 3), unit_cost: a.p_unit_cost ?? null, reason: bersih(a.p_reason), happened_at: a.p_happened_at || at, client_key: a.p_key});
     },
     save_cash_entry(d, at, a){
-      const c = d.get('cash_entries', a.p_id), v = a.p_data; if (c && c.voided_at) throw galat('Catatan ini sudah dibatalkan');
+      const c = d.get('cash_entries', a.p_id), v = a.p_data;
+      if (c && !c.voided_at && [c.kind, bersih(c.category), Number(c.amount), c.method, c.entry_date, bersih(c.note)].join('|') === [v.kind, bersih(v.category), Number(v.amount), v.method, v.entry_date, bersih(v.note)].join('|')) return c; // isi sama: server juga tidak menaikkan versi
+      if (c && c.voided_at) throw galat('Catatan ini sudah dibatalkan');
       if (c && c.rev !== a.p_rev) throw galat('KONFLIK: catatan ini sudah diubah dari perangkat lain'); if (!c && a.p_rev !== null) throw galat('Catatan tidak ditemukan');
       return d.put('cash_entries', Object.assign(c ? {} : {created_at: at, voided_at: null, void_reason: null}, {id: a.p_id, kind: v.kind, category: bersih(v.category), amount: Number(v.amount), method: v.method, entry_date: v.entry_date, note: bersih(v.note), rev: c ? c.rev + 1 : 1, updated_at: at, _antre: true}));
     },
