@@ -853,7 +853,8 @@
   /* ================= Umum ================= */
   function toast(t){
     let el = $('#bpToast'); if (!el){ el = document.createElement('div'); el.id = 'bpToast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2400);
+    const antre = window.BPLuring.baruAntre(); if (antre) t += '. Disimpan di perangkat ini, terkirim otomatis saat internet kembali';
+    el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), antre ? 4500 : 2400);
   }
   const SUBS = {ringkasan:'sHome', analisis:'sAna', pesanan:'sOrd', pelanggan:'sCust', pembelian:'sBuy', produk:'sProd', riwayat:'sLog', keuangan:'sKeu', laporan:'sRep', impor:'sImp', pengaturan:'sSet'};
   function route(){

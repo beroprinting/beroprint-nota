@@ -200,7 +200,7 @@ input,select,textarea{border-radius:12px}
 <script>/* Sedang masuk sebagai admin di browser ini: tampilkan menu admin, jadi nota terasa satu aplikasi */
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){document.body.classList.add('adm');const n=document.getElementById('bpAdm');n.hidden=false;n.innerHTML=BPMenu('nota')}}catch(e){}</script>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (12) · satu dengan admin, riwayat tersinkron</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (13) · satu dengan admin, bisa dipakai tanpa internet</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>
@@ -3335,6 +3335,8 @@ prev();itemsUI();render();document.fonts&&document.fonts.ready.then(fit);
 </script>
 <script src="../config.js"></script>
 <script src="../vendor/supabase-2.120.1.js"></script>
+<script src="../assets/luring.js"></script>
+<script src="../assets/luring-panel.js"></script>
 <script src="riwayat-nota.js"></script>
 <script src="stok-nota.js"></script>
 <script>(function(){const n=document.getElementById('bpAdm');const f=()=>{const k=location.hash==='#kalkulator'?'#kalkulator':'#nota';n.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===k){a.setAttribute('aria-current','page');n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}else a.removeAttribute('aria-current')})};f();window.addEventListener('bp-tab',f)})();
