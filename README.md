@@ -6,7 +6,7 @@ Web BeroPrint dengan tiga bagian:
 |---|---|---|
 | `/` | Pelanggan | Katalog produk: foto, nama, deskripsi, harga jual, diskon, ketersediaan, dan tombol pesan via WhatsApp. |
 | `/admin/` | Pemilik (login) | Dasbor admin. Modal, stok, dan keuntungan hanya dikirim setelah login sebagai admin. |
-| `/nota/` | Pemilik | Menu Nota dan Kalkulator dari admin (versi 22 Des 2026 (11)). Tanpa login tetap bisa dipakai, tetapi datanya hanya di perangkat itu. |
+| `/nota/` | Pemilik | Menu Nota dan Kalkulator dari admin (versi 22 Des 2026 (12)). Tanpa login tetap bisa dipakai, tetapi datanya hanya di perangkat itu. |
 
 Alamat situs: https://beroprinting.github.io/beroprint-nota/
 

@@ -188,6 +188,7 @@ input,select,textarea{border-radius:12px}
 .bpadm a[aria-current],.bpadm a[aria-current]:hover{background:var(--ink);color:var(--panel)}
 .adm .bpnav,.adm .tabs{display:none}.bpsync{font-size:13px;font-weight:600;color:var(--mut);background:var(--panel);border-radius:99px;padding:8px 14px}.bpsync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f8a4c;margin-right:8px}.bpsync.tunda::before{background:#b26a00}
 .adm .bpbrand::after{content:"Admin";font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--panel);border-radius:99px;padding:4px 9px}
+@media(min-width:641px){.bpadm{flex-wrap:wrap;gap:1px;border-radius:26px}.bpadm a{padding:0 10px}}
 @media(max-width:640px){.bpadm a{min-height:44px;padding:0 14px}}
 </style>
 </head>
@@ -199,7 +200,7 @@ input,select,textarea{border-radius:12px}
 <script>/* Sedang masuk sebagai admin di browser ini: tampilkan menu admin, jadi nota terasa satu aplikasi */
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){document.body.classList.add('adm');const n=document.getElementById('bpAdm');n.hidden=false;n.innerHTML=BPMenu('nota')}}catch(e){}</script>
 <header class="top">
-  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (11) · satu dengan admin, riwayat tersinkron</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
+  <div><h1>Nota &amp; kalkulator BeroPrint</h1><small class="ver">Versi 22 Des 2026 (12) · satu dengan admin, riwayat tersinkron</small><p>Hitung harga jual dan laba, buat nota, lalu kirim ke WhatsApp atau cetak di kertas 4R / A4.</p></div>
   <div class="acts" id="topActs">
     <button class="btn pri" id="bPng" type="button">Simpan gambar</button>
     <button class="btn" id="bPdf" type="button">Simpan PDF</button>

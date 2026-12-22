@@ -176,7 +176,10 @@
   const ket = () => gagal ? 'Belum tersinkron, dicoba lagi otomatis.' : tunda ? tunda + ' belum terkirim.' : 'Tersinkron di semua perangkat.';
   function lampu(){ const e = $('bpSync'); if (!e || !sb) return; e.hidden = false; e.classList.toggle('tunda', gagal || tunda > 0); e.textContent = jalan ? 'Menyinkronkan…' : gagal ? 'Belum tersinkron' : tunda ? tunda + ' belum terkirim' : 'Tersinkron'; }
   function antre(ms){ if (!sb) return; clearTimeout(tSync); tSync = setTimeout(sinkron, ms ?? 1500); }
-  const kotor = l => l.upd !== l.sync;
+  // Nota contoh bawaan yang dulu tersimpan otomatis tidak dikirim ke akun selama isinya belum diubah
+  const contoh = o => o.cust === 'Ibu Rina' && !o.custWa && !o.stok && !o.pesanan && num(o.dp) === 500000 && !num(o.disc)
+    && (o.items || []).map(i => i.slice(0, 3).join('|')).join(';') === 'Brosur A5 art paper 150gr|500|1200;Kartu nama 2 sisi (1 box)|3|45000;Stiker vinyl A3+|10|12000;X-banner 60×160 + rangka|1|85000';
+  const kotor = l => l.upd !== l.sync && !(!l.rev && contoh(l.o));
   const buka = l => N.o().rid === l.rid;
   // Terapkan satu nota dari server ke perangkat ini. Perubahan lokal yang bentrok disimpan sebagai salinan, tidak dibuang.
   async function terima(r){
