@@ -60,7 +60,7 @@
 
   /* ---------- Hitungan ringkas ---------- */
   function sum(o){
-    const sub = (o.items || []).reduce((s, i) => s + num(i[1]) * num(i[2]), 0), tot = sub - Math.min(num(o.disc), sub), dp = num(o.dp);
+    const sub = (o.items || []).reduce((s, i) => s + Math.round(num(i[1]) * num(i[2])), 0), tot = sub - Math.min(num(o.disc), sub), dp = num(o.dp);
     const sisa = o.lunas ? 0 : Math.max(0, tot - dp);
     return {tot, sisa, st: tot > 0 && !sisa ? 'Lunas' : dp > 0 ? 'DP' : 'Belum bayar'};
   }
@@ -164,5 +164,11 @@
 
   window.BPRiwayat = {keep, flush};
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  flush(); // nota yang sudah ada sebelum versi ini langsung masuk riwayat
+  // Nota yang sudah ada langsung masuk riwayat, lalu buka nota kiriman dari halaman Pesanan (bila ada)
+  flush().then(ok => {
+    let h = null; try { h = JSON.parse(localStorage.getItem('bp_dari_pesanan')); } catch (_){}
+    if (!h || !h.rid || !Array.isArray(h.items)) return;
+    if (!ok){ N.toast('Nota yang terbuka belum tersimpan, jadi pesanan belum dibuka. Muat ulang halaman.'); return; }
+    localStorage.removeItem('bp_dari_pesanan'); N.open(h); N.toast('Nota pesanan ' + h.no + ' siap dicetak');
+  });
 })();

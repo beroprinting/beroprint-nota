@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/bp.css">
-<link rel="stylesheet" href="stok.css?v=3">
+<link rel="stylesheet" href="stok.css?v=4">
 <style>
 .topbar{padding:4px 4px 0}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:4px 9px;margin-left:2px}
@@ -167,7 +167,7 @@ a.mod:hover{border-color:var(--ink)}
   <!-- Dasbor admin: Ringkasan, Produk & stok, Riwayat stok, Impor -->
   <section id="vDash" hidden>
     <nav class="pill-box seg subnav" aria-label="Bagian admin">
-      <a href="#ringkasan" data-v="home">Ringkasan</a><a href="#produk" data-v="prod">Produk &amp; stok</a><a href="#riwayat" data-v="log">Riwayat stok</a><a href="#impor" data-v="imp">Impor data</a><a href="#pengaturan" data-v="set">Pengaturan</a>
+      <a href="#ringkasan" data-v="home">Ringkasan</a><a href="#analisis" data-v="ana">Analisis</a><a href="#pesanan" data-v="ord">Pesanan</a><a href="#pelanggan" data-v="cust">Pelanggan</a><a href="#produk" data-v="prod">Produk &amp; stok</a><a href="#pembelian" data-v="buy">Pembelian</a><a href="#riwayat" data-v="log">Riwayat stok</a><a href="#laporan" data-v="rep">Laporan</a><a href="#impor" data-v="imp">Impor data</a><a href="#pengaturan" data-v="set">Pengaturan</a>
     </nav>
     <div id="dbErr" class="msg err" role="alert" hidden></div>
 
@@ -175,8 +175,9 @@ a.mod:hover{border-color:var(--ink)}
     <div id="sHome" class="sub">
       <div class="hello">
         <div><h1 id="greet">Halo, Admin</h1><p id="today">Pantau produk, stok, dan laba.</p></div>
-        <div class="acts"><a class="btn btn-ink" href="#produk" data-new="1">Tambah produk</a><a class="btn btn-ghost" href="../nota/">Buat nota</a></div>
+        <div class="acts"><a class="btn btn-ink" href="#pesanan" data-onew="1">Pesanan baru</a><a class="btn btn-ghost" href="#produk" data-new="1">Tambah produk</a><a class="btn btn-ghost" href="../nota/">Buat nota</a></div>
       </div>
+      <div class="panel jenis atas"><div class="phead"><h2>Pesanan</h2></div><div class="jcards" id="ordRows"></div></div>
       <div class="kpis">
         <div class="stat accent kpi">
           <header>Nilai persediaan <span class="tagx">modal</span></header>
@@ -196,7 +197,7 @@ a.mod:hover{border-color:var(--ink)}
         <div class="stat kpi">
           <header>Laba kotor tercatat <span class="tagx ok">30 hari</span></header>
           <b id="kReal">–</b><small id="kRealS">&nbsp;</small>
-          <details><summary>Cara hitung</summary><p>Dari nota yang sudah dicatat ke stok (tidak dibatalkan) dalam 30 hari terakhir: qty × harga di nota − diskon nota (dibagi sesuai porsi) − qty × modal saat nota dicatat. Barang tanpa modal tidak dihitung. Belum dikurangi biaya operasional.</p></details>
+          <details><summary>Cara hitung</summary><p>Dari pesanan berstatus Selesai dan nota yang dicatat ke stok, menurut tanggal transaksi 30 hari terakhir: harga jual − diskon (dibagi sesuai porsi) − modal atau biaya produksi saat transaksi. Barang tanpa modal tidak dihitung. Belum dikurangi biaya operasional.</p></details>
         </div>
       </div>
       <div class="panel jenis"><div class="phead"><h2>Stok menurut jenis</h2><span class="count">nilai modal</span></div><div class="jcards" id="jenisRows"></div></div>
@@ -215,6 +216,25 @@ a.mod:hover{border-color:var(--ink)}
           <ul class="mlist" id="lData"></ul>
         </div>
       </div>
+    </div>
+
+    <!-- Analisis -->
+    <div id="sAna" class="sub" hidden>
+      <div class="hello"><div><h1>Analisis</h1><p>Produk terlaris dan sumber pendapatan, per hari atau per bulan.</p></div>
+        <div class="acts anav"><div class="pill-box seg" id="anMode" role="group" aria-label="Jenis analisis"><button type="button" data-m="hari">Harian</button><button type="button" data-m="bulan">Bulanan</button></div>
+          <div class="pill-box per"><button class="icon-btn" type="button" id="anPrev" aria-label="Periode sebelumnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b id="anP" aria-live="polite"></b><button class="icon-btn" type="button" id="anNext" aria-label="Periode berikutnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div>
+      <div id="anErr" class="msg err" role="alert" hidden></div>
+      <div class="phead anh"><h2 id="anT">Memuat…</h2><button class="btn btn-ghost sm" type="button" id="anAll" hidden>Lihat sebulan penuh</button></div>
+      <div class="kpis" id="anK"></div>
+      <div class="panel anp"><div class="phead"><div class="seg rseg" id="anUkur" role="group" aria-label="Angka di grafik"></div><span class="small muted">Klik batang untuk melihat rinciannya</span></div><div class="graf" id="anG"></div></div>
+      <div class="panel jenis"><div class="phead"><h2>Yang tertinggi</h2></div><div class="jcards antop" id="anTop"></div></div>
+      <div class="row dua">
+        <div class="panel"><div class="phead"><h2>Produk terlaris</h2><div class="seg rseg" id="anUrut" role="group" aria-label="Urutkan produk"><button type="button" data-u="o">Omzet</button><button type="button" data-u="q">Jumlah</button><button type="button" data-u="l">Laba</button></div></div><ol class="rank" id="anProd"></ol><p class="note" id="anProdN"></p></div>
+        <div class="panel"><div class="phead"><h2>Sumber pendapatan</h2><div class="seg rseg" id="anSumber" role="group" aria-label="Kelompokkan pendapatan"><button type="button" data-s="biz">Unit usaha</button><button type="button" data-s="cat">Kategori</button></div></div><ol class="rank" id="anSrc"></ol></div>
+      </div>
+      <div class="panel" style="margin-top:14px"><div class="phead"><h2 id="anRt">Rincian</h2><button class="btn btn-ghost sm" type="button" id="anCsv">Unduh CSV</button></div>
+        <div class="tbl"><table><thead><tr><th>Waktu</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Laba kotor</th><th>Produk terlaris</th><th>Pendapatan tertinggi</th></tr></thead><tbody id="anRows"></tbody></table></div>
+        <p class="note">Dihitung dari pesanan berstatus Selesai dan nota yang dicatat ke stok, menurut tanggal transaksi, setelah diskon. Omzet bukan laba, dan laba kotor belum dikurangi biaya operasional.</p></div>
     </div>
 
     <!-- Produk & stok -->
@@ -238,6 +258,31 @@ a.mod:hover{border-color:var(--ink)}
       </div>
     </div>
 
+    <!-- Pesanan -->
+    <div id="sOrd" class="sub" hidden>
+      <div class="hello"><div><h1>Pesanan</h1><p id="ordSum">Memuat…</p></div>
+        <div class="acts"><button class="btn btn-ink" type="button" id="btnOrd">Pesanan baru</button><button class="btn btn-ghost" type="button" id="btnJual">Penjualan langsung</button></div></div>
+      <div class="panel"><div class="filters">
+          <label class="search"><span class="sr">Cari pesanan</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="oq" type="search" placeholder="Cari nama, nomor, atau barang" autocomplete="off"></label>
+          <label class="sel"><span class="sr">Status</span><select id="oStatus"></select></label></div>
+        <div class="tbl"><table class="ptable otable"><thead><tr><th>Pelanggan</th><th>Barang</th><th>Tanggal jadi</th><th>Total</th><th>Bayar</th><th>Status</th></tr></thead><tbody id="oRows"><tr><td colspan="6" class="empty">Memuat…</td></tr></tbody></table></div></div>
+    </div>
+
+    <!-- Pelanggan -->
+    <div id="sCust" class="sub" hidden>
+      <div class="hello"><div><h1>Pelanggan</h1><p>Nama yang diisi di pesanan tercatat otomatis di sini.</p></div><div class="acts"><button class="btn btn-ink" type="button" id="btnCust">Tambah pelanggan</button></div></div>
+      <div class="panel"><div class="filters"><label class="search"><span class="sr">Cari pelanggan</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Cari nama atau nomor" autocomplete="off"></label></div>
+        <div class="tbl"><table class="ptable ctable"><thead><tr><th>Pelanggan</th><th>Transaksi</th><th>Total belanja</th><th>Belum lunas</th><th>Terakhir</th></tr></thead><tbody id="cRows"></tbody></table></div></div>
+    </div>
+
+    <!-- Pembelian -->
+    <div id="sBuy" class="sub" hidden>
+      <div class="hello"><div><h1>Pembelian</h1><p id="buySum">Memuat…</p></div><div class="acts"><button class="btn btn-ink" type="button" id="btnBuy">Catat pembelian</button></div></div>
+      <div class="panel"><div class="filters"><label class="search"><span class="sr">Cari pembelian</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Cari supplier, nomor, atau barang" autocomplete="off"></label>
+          <label class="sel"><span class="sr">Status</span><select id="bStatus"><option value="">Semua pembelian</option><option value="utang">Belum lunas</option><option value="batal">Dibatalkan</option></select></label></div>
+        <div class="tbl"><table class="ptable btable"><thead><tr><th>Supplier</th><th>Barang</th><th>Total</th><th>Status</th></tr></thead><tbody id="bRows"></tbody></table></div></div>
+    </div>
+
     <!-- Riwayat stok -->
     <div id="sLog" class="sub" hidden>
       <div class="hello">
@@ -257,6 +302,15 @@ a.mod:hover{border-color:var(--ink)}
         </table></div>
         <p class="note" id="lNote"></p>
       </div>
+    </div>
+
+    <!-- Laporan satuan -->
+    <div id="sRep" class="sub" hidden>
+      <div class="hello"><div><h1>Laporan satuan</h1><p>Pembelian, penjualan, stok, dan perubahan harga menurut satuan.</p></div><div class="acts"><button class="btn btn-ghost" type="button" id="rCsv">Unduh CSV</button></div></div>
+      <div class="panel"><div class="seg rseg" id="rTabs" role="group" aria-label="Jenis laporan"></div>
+        <div class="filters"><label class="search"><span class="sr">Cari produk</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rq" type="search" placeholder="Cari produk" autocomplete="off"></label>
+          <label class="sel date">Dari<input id="rFrom" type="date"></label><label class="sel date">Sampai<input id="rTo" type="date"></label></div>
+        <div class="tbl"><table class="rtable"><thead id="rHead"></thead><tbody id="rRows"></tbody></table></div><p class="note" id="rNote"></p></div>
     </div>
 
     <!-- Impor -->
@@ -285,15 +339,25 @@ a.mod:hover{border-color:var(--ink)}
 
     <!-- Pengaturan -->
     <div id="sSet" class="sub" hidden>
-      <div class="hello"><div><h1>Pengaturan</h1><p>Kategori dan supplier yang sudah dipakai produk hanya bisa dinonaktifkan, supaya data lama tetap utuh.</p></div></div>
+      <div class="hello"><div><h1>Pengaturan</h1><p>Kategori, satuan, dan supplier yang sudah dipakai produk hanya bisa dinonaktifkan, supaya data lama tetap utuh.</p></div></div>
+      <div class="panel" id="katalog" style="margin-bottom:14px"><div class="phead"><div><h2>Katalog publik</h2><p class="small muted" id="kpN" style="margin:4px 0 0">Memuat…</p></div><div class="acts-row"><button class="btn btn-ink sm" type="button" id="kpAll" hidden></button><a class="btn btn-ghost sm" href="../" target="_blank" rel="noopener">Lihat katalog</a></div></div>
+        <div class="filters"><label class="search"><span class="sr">Cari produk</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="kpQ" type="search" placeholder="Cari nama atau SKU" autocomplete="off"></label><label class="sel"><span class="sr">Saring</span><select id="kpF"><option value="">Semua produk</option><option value="ya">Tampil di katalog</option><option value="tidak">Belum tampil</option><option value="diskon">Ada diskon</option></select></label></div>
+        <div id="kpM" class="msg err" role="alert" hidden></div><ul class="setl kpl" id="kpRows"></ul><p class="note">Pelanggan hanya melihat foto, nama, harga, dan ketersediaan. Modal, laba, dan jumlah stok tidak ikut tampil.</p></div>
       <div class="row three set3" id="catCols"></div>
+      <div class="panel" style="margin-bottom:14px"><div class="phead"><h2>Satuan</h2><button class="btn btn-ghost sm" type="button" id="btnUnit">Tambah satuan</button></div><ul class="setl kol" id="unitRows"></ul></div>
       <div class="row set2">
         <div class="panel"><div class="phead"><h2>Supplier</h2><button class="btn btn-ghost sm" type="button" id="btnSup">Tambah supplier</button></div><ul class="setl" id="supRows"></ul></div>
         <div class="panel bk"><h2>Backup data</h2>
-          <p class="muted small">Mengunduh produk, modal, stok, riwayat, supplier, dan nota yang tercatat ke stok sebagai satu file. Isinya rahasia usaha, jadi simpan di tempat pribadi.</p>
-          <p class="muted small">Foto produk tidak ikut. Riwayat nota di HP atau laptop diunduh terpisah dari halaman Nota, tombol Riwayat.</p>
+          <p class="muted small">Mengunduh produk, modal, stok, pesanan, pembayaran, pelanggan, pembelian, dan riwayat sebagai satu file. Isinya rahasia usaha, jadi simpan di tempat pribadi.</p>
+          <p class="muted small">Foto produk dan file desain tidak ikut. Riwayat nota di HP atau laptop diunduh terpisah dari halaman Nota, tombol Riwayat.</p>
           <div id="bkMsg" class="msg" role="status" hidden></div>
           <div class="acts-row"><button class="btn btn-ink" type="button" id="btnBk">Unduh backup</button><span class="muted small" id="bkLast"></span></div></div>
+      </div>
+      <div class="row set2">
+        <div class="panel"><div class="phead"><h2>Riwayat aktivitas</h2></div><p class="muted small" style="margin:0 0 8px">Dicatat otomatis oleh database dan tidak bisa diubah.</p><ul class="hist akt" id="actL"><li class="none">Memuat…</li></ul><button class="btn btn-ghost sm" type="button" id="actM" hidden>Tampilkan lebih lama</button></div>
+        <div class="panel bk"><h2>Profil admin</h2><div id="pfM" class="msg" role="status" hidden></div>
+          <form id="fName" class="edf"><label class="field">Nama<input id="pfN" maxlength="60" autocomplete="name" placeholder="Nama yang tampil di admin"></label><label class="field">Email login<input id="pfE" readonly></label><button class="btn btn-soft" type="submit">Simpan nama</button></form>
+          <form id="fPass" class="edf"><h3 style="margin:8px 0 0;font-size:15px">Ganti password</h3><label class="field">Password lama<input id="pfO" type="password" autocomplete="current-password" required></label><label class="field">Password baru<input id="pf1" type="password" autocomplete="new-password" minlength="8" required></label><label class="field">Ulangi password baru<input id="pf2" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-soft" type="submit" id="pfS">Ganti password</button></form></div>
       </div>
     </div>
   </section>
@@ -301,9 +365,17 @@ a.mod:hover{border-color:var(--ink)}
 <footer style="padding:18px 14px 6px;font-size:13px;color:var(--mut)">Area pribadi. Halaman ini tidak muncul di mesin pencari.</footer>
 </div></div>
 
+<dialog class="mini-dlg" id="dDisk" aria-labelledby="dkT"><form id="fDisk" novalidate><div><h2 id="dkT">Beri diskon</h2><p class="small muted" id="dkN" style="margin:6px 0 0"></p></div>
+  <label class="field">Harga diskon (Rp)<input name="harga" inputmode="numeric" autocomplete="off"></label><p id="dkI" class="small muted" style="margin:0" aria-live="polite"></p>
+  <label class="field">Berlaku sampai (boleh kosong)<input name="sampai" type="date"></label><p class="small muted" style="margin:0">Dipakai juga sebagai harga awal di pesanan dan nota baru. Harga per box, lusin, dan satuan lain tidak ikut berubah.</p>
+  <div id="dkM" class="msg err" role="alert" hidden></div><div class="acts-row"><button class="btn btn-ink" type="submit">Simpan diskon</button><button class="btn btn-ghost" type="button" id="dkOff">Hentikan diskon</button><button class="btn btn-ghost" type="button" id="dkX">Tutup</button></div></form></dialog>
 <script src="../config.js"></script>
 <script src="../vendor/supabase-2.120.1.js"></script>
-<script src="stok.js?v=3"></script>
+<script src="stok.js?v=4"></script>
+<script src="pesanan.js?v=4"></script>
+<script src="laporan.js?v=4"></script>
+<script src="analisis.js?v=4"></script>
+<script src="katalog.js?v=4"></script>
 <script>
 (function(){
   const C = window.BP_CONFIG || {};
