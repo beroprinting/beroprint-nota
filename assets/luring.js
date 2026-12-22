@@ -272,7 +272,7 @@
     await muatLokal();
     const met = ((init && init.method) || 'GET').toUpperCase(), u = new URL(url), jalur = url.slice(REST.length).split('?')[0], q = u.searchParams, hd = new Headers(init && init.headers), satu = /vnd\.pgrst\.object/.test(hd.get('Accept') || '');
     if (met === 'GET'){
-      const bisa = PK[jalur] && siapBaca() && !lewati.includes(jalur);
+      const bisa = PK[jalur] && siapBaca() && !lewati.includes(jalur) && !(jalur === 'notas' && q.get('select') === '*'); // isi nota tidak ikut disalin
       const lokal = () => { const r = baca(jalur, q); return satu ? r.length === 1 ? jawab(r[0]) : tolak({message: 'Data tidak ditemukan'}, 406) : jawab(r); };
       if (bisa && (putus || tunggu().length)){ dariLokal = true; return lokal(); }
       try { const r = await ambil(input, init, 10000); keOnline(true); return r; }
