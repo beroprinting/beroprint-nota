@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/bp.css">
-<link rel="stylesheet" href="stok.css">
+<link rel="stylesheet" href="stok.css?v=3">
 <style>
 .topbar{padding:4px 4px 0}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:4px 9px;margin-left:2px}
@@ -167,7 +167,7 @@ a.mod:hover{border-color:var(--ink)}
   <!-- Dasbor admin: Ringkasan, Produk & stok, Riwayat stok, Impor -->
   <section id="vDash" hidden>
     <nav class="pill-box seg subnav" aria-label="Bagian admin">
-      <a href="#ringkasan" data-v="home">Ringkasan</a><a href="#produk" data-v="prod">Produk &amp; stok</a><a href="#riwayat" data-v="log">Riwayat stok</a><a href="#impor" data-v="imp">Impor data</a>
+      <a href="#ringkasan" data-v="home">Ringkasan</a><a href="#produk" data-v="prod">Produk &amp; stok</a><a href="#riwayat" data-v="log">Riwayat stok</a><a href="#impor" data-v="imp">Impor data</a><a href="#pengaturan" data-v="set">Pengaturan</a>
     </nav>
     <div id="dbErr" class="msg err" role="alert" hidden></div>
 
@@ -199,6 +199,7 @@ a.mod:hover{border-color:var(--ink)}
           <details><summary>Cara hitung</summary><p>Dari nota yang sudah dicatat ke stok (tidak dibatalkan) dalam 30 hari terakhir: qty × harga di nota − diskon nota (dibagi sesuai porsi) − qty × modal saat nota dicatat. Barang tanpa modal tidak dihitung. Belum dikurangi biaya operasional.</p></details>
         </div>
       </div>
+      <div class="panel jenis"><div class="phead"><h2>Stok menurut jenis</h2><span class="count">nilai modal</span></div><div class="jcards" id="jenisRows"></div></div>
       <div class="row three">
         <div class="panel">
           <div class="phead"><h2>Perlu restok</h2><span class="count" id="cRestock"></span></div>
@@ -226,6 +227,7 @@ a.mod:hover{border-color:var(--ink)}
         <div class="filters">
           <label class="search"><span class="sr">Cari produk</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fq" type="search" placeholder="Cari nama atau SKU" autocomplete="off"></label>
           <label class="sel"><span class="sr">Status</span><select id="fStatus"><option value="aktif">Aktif</option><option value="arsip">Arsip</option><option value="">Aktif + arsip</option></select></label>
+          <label class="sel"><span class="sr">Jenis</span><select id="fKind"><option value="">Semua jenis</option><option value="dagang">Barang dagangan</option><option value="bahan">Bahan baku</option><option value="jadi">Produk jadi</option><option value="jasa">Jasa cetak</option><option value="custom">Produk custom</option></select></label>
           <label class="sel"><span class="sr">Kategori</span><select id="fCat"><option value="">Semua kategori</option></select></label>
           <label class="sel"><span class="sr">Kondisi stok</span><select id="fStock"><option value="">Semua kondisi</option><option value="habis">Habis</option><option value="menipis">Menipis</option><option value="nocost">Belum ada modal</option><option value="slow">Tidak laku / lambat</option></select></label>
         </div>
@@ -280,6 +282,20 @@ a.mod:hover{border-color:var(--ink)}
         </div>
       </div>
     </div>
+
+    <!-- Pengaturan -->
+    <div id="sSet" class="sub" hidden>
+      <div class="hello"><div><h1>Pengaturan</h1><p>Kategori dan supplier yang sudah dipakai produk hanya bisa dinonaktifkan, supaya data lama tetap utuh.</p></div></div>
+      <div class="row three set3" id="catCols"></div>
+      <div class="row set2">
+        <div class="panel"><div class="phead"><h2>Supplier</h2><button class="btn btn-ghost sm" type="button" id="btnSup">Tambah supplier</button></div><ul class="setl" id="supRows"></ul></div>
+        <div class="panel bk"><h2>Backup data</h2>
+          <p class="muted small">Mengunduh produk, modal, stok, riwayat, supplier, dan nota yang tercatat ke stok sebagai satu file. Isinya rahasia usaha, jadi simpan di tempat pribadi.</p>
+          <p class="muted small">Foto produk tidak ikut. Riwayat nota di HP atau laptop diunduh terpisah dari halaman Nota, tombol Riwayat.</p>
+          <div id="bkMsg" class="msg" role="status" hidden></div>
+          <div class="acts-row"><button class="btn btn-ink" type="button" id="btnBk">Unduh backup</button><span class="muted small" id="bkLast"></span></div></div>
+      </div>
+    </div>
   </section>
 </main>
 <footer style="padding:18px 14px 6px;font-size:13px;color:var(--mut)">Area pribadi. Halaman ini tidak muncul di mesin pencari.</footer>
@@ -287,7 +303,7 @@ a.mod:hover{border-color:var(--ink)}
 
 <script src="../config.js"></script>
 <script src="../vendor/supabase-2.120.1.js"></script>
-<script src="stok.js"></script>
+<script src="stok.js?v=3"></script>
 <script>
 (function(){
   const C = window.BP_CONFIG || {};
